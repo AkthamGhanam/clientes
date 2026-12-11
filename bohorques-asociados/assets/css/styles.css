@@ -197,13 +197,6 @@ html.js [data-reveal]:not(.is-in) .eyebrow::before { transform: scaleX(0); }
 .link-arrow .icon { transition: transform .35s var(--ease); }
 .link-arrow:hover .icon, a:hover > .link-arrow .icon { transform: translateX(5px); }
 
-/* ---------- Progreso de lectura ---------- */
-.scroll-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 60; pointer-events: none; }
-.scroll-progress span {
-  display: block; height: 100%; transform-origin: 0 50%; transform: scaleX(0);
-  background: linear-gradient(90deg, var(--gold-deep), var(--gold-2));
-}
-
 /* ---------- Encabezado ---------- */
 .site-header {
   position: fixed; inset: 0 0 auto; z-index: 50;
@@ -1022,7 +1015,7 @@ html.js .service-card[data-reveal].is-in { transform: perspective(1000px) rotate
 
 /* ---------- Impresión ---------- */
 @media print {
-  .site-header, .scroll-progress, .wa-fab, .mobile-bar, .nudge, .marquee, .hero-bg, .scroll-cue, .form-card { display: none !important; }
+  .site-header, .wa-fab, .mobile-bar, .nudge, .marquee, .hero-bg, .scroll-cue, .form-card { display: none !important; }
   body, .panel-light { background: #fff; color: #000; }
   html.js [data-reveal] { opacity: 1; transform: none; }
 }

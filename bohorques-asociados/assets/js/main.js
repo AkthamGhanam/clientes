@@ -135,15 +135,12 @@
       : 'Fuera de horario · Escríbenos por WhatsApp';
   }
 
-  function initHeaderAndProgress() {
+  function initHeader() {
     const header = $('[data-header]');
-    const bar = $('.scroll-progress span');
+    if (!header) return;
     addScrollEffect({
-      measure: ({ y, h }) => ({ scrolled: y > 24, ratio: clamp(y / Math.max(1, document.documentElement.scrollHeight - h), 0, 1) }),
-      apply: ({ scrolled, ratio }) => {
-        header?.classList.toggle('is-scrolled', scrolled);
-        if (bar) bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-      },
+      measure: ({ y }) => y > 24,
+      apply: (scrolled) => header.classList.toggle('is-scrolled', scrolled),
     });
   }
 
@@ -732,7 +729,7 @@
   /* ---------------- Arranque ---------------- */
 
   const modules = {
-    initWhatsAppLinks, initOfficeStatus, initHeaderAndProgress, initMobileMenu, initReveal, initHeroMotion,
+    initWhatsAppLinks, initOfficeStatus, initHeader, initMobileMenu, initReveal, initHeroMotion,
     initTriage, initUrgencyClock, initProcessLine, initCounters, initTilt, initMagnetic, initCarousel,
     initMap, initLazyBackground, initFaqTracking, initFloatingContact, initLeadForm, initYear,
   };
