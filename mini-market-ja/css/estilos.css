@@ -446,6 +446,11 @@ h2 { font-size: clamp(2rem, 1.35rem + 2.4vw, 3.1rem); }
 .datos__resenas { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--tinta); text-decoration: none; }
 .datos__resenas:hover { text-decoration: underline; text-underline-offset: 3px; }
 .datos__resenas strong { color: var(--verde); }
+.vecino { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 44px; color: var(--tinta); text-decoration: none; }
+.vecino strong { color: var(--verde); }
+.vecino span { display: inline-block; color: var(--verde); transition: transform .3s var(--ease-salida); }
+.vecino:hover { text-decoration: underline; text-underline-offset: 3px; }
+.vecino:hover span { transform: translateX(4px); }
 .datos__estrella { color: var(--naranja); font-size: 1.3em; line-height: 1; }
 .horario { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .horario li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; max-width: 380px; }

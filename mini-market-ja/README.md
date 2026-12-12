@@ -7,7 +7,7 @@ Web de una sola página para **Mini Market J&A**, frutería en Paraparal, Los Gu
 - **Tienda sin inventario**: 27 productos fijos (cambur, plátano, piña, coco, papa, cebolla, zanahoria, tomate, pimentón…), cada uno con **una foto real** de bancos de fotos libres, con cantidades por kilo, unidad o manojo y opciones como *verde / pintón / maduro*.
 - **Pedido por WhatsApp**: el cliente llena nombre, entrega (retiro o delivery) y forma de pago; la web abre WhatsApp con el pedido ya escrito. No hay pagos en línea ni base de datos.
 - **Busca el sticker J&A**: franja con foto de mercado y cifras (27 productos, horario, nota de Google) que cuentan al aparecer, y una cinta con los nombres de los productos en movimiento.
-- **Ubicación**: el **mapa de Google** a la vista, con el punto del local, y una tarjeta con dirección, código plus, horario, teléfono, reseñas y botones de *Cómo llegar* y *Llamar*.
+- **Ubicación**: el **mapa de Google** a la vista, con el punto del local, y una tarjeta con dirección, código plus, horario, teléfono, reseñas, el enlace a [Servitécnica J&A](https://akthamghanam.github.io/clientes/servitecnica-ja/) (repuestos y servicio técnico, en el mismo local) y botones de *Cómo llegar* y *Llamar*.
 - **Contacto**: accesos a WhatsApp, teléfono, Google Maps y horario; un formulario que abre WhatsApp con la pregunta ya escrita, y preguntas frecuentes (cómo pedir, pagos, precios, delivery, horario).
 - **Pie** con datos, enlaces y los créditos de las fotos.
 

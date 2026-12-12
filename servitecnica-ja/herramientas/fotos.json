@@ -1,0 +1,32 @@
+{
+  "_nota": "Fotos de bancos libres. Pexels: licencia Pexels (no exige atribución). StockSnap: CC0. Wikimedia Commons: la licencia de cada foto (CC BY exige nombrar al autor y enlazar la licencia). Todas se acreditan en el pie de la web. foco = centro del recorte (0..1), zoom = cuánto acercar.",
+  "productos": {
+    "compresor": { "titulo": "Compresor", "fuente": "wikimedia", "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Necchi-Americold_M2010_fridge_compressor.jpg/1280px-Necchi-Americold_M2010_fridge_compressor.jpg", "pagina": "https://commons.wikimedia.org/w/index.php?curid=187657169", "autor": "ErRizzo", "licencia": "CC BY 4.0", "licencia_url": "https://creativecommons.org/licenses/by/4.0/deed.es", "foco": [0.47, 0.5], "zoom": 1.2 },
+    "gas-refrigerante": { "titulo": "Gas refrigerante", "fuente": "pexels", "id": "6471911", "autor": "José Andrés Pacheco Cortes", "foco": [0.5, 0.52], "zoom": 1.5 },
+    "repuestos-nevera": { "titulo": "Repuestos de nevera", "fuente": "pexels", "id": "9551373", "foco": [0.29, 0.5], "zoom": 1.55 },
+    "tarjeta": { "titulo": "Tarjeta electrónica", "fuente": "pexels", "id": "1432678", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "goma-puerta": { "titulo": "Goma de puerta", "fuente": "pexels", "id": "4824683", "foco": [0.53, 0.47], "zoom": 1.05 },
+    "repuestos-lavadora": { "titulo": "Repuestos de lavadora", "fuente": "pexels", "id": "4700384", "foco": [0.5, 0.63], "zoom": 1.0 },
+    "quemador": { "titulo": "Quemador", "fuente": "pexels", "id": "266896", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "perilla": { "titulo": "Perillas", "fuente": "pexels", "id": "8172864", "foco": [0.66, 0.58], "zoom": 1.3 },
+    "parrilla": { "titulo": "Parrilla", "fuente": "pexels", "id": "33904619", "foco": [0.45, 0.55], "zoom": 1.05 },
+    "resistencia-horno": { "titulo": "Resistencia de horno", "fuente": "pexels", "id": "36788832", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "repuestos-cocina": { "titulo": "Repuestos de cocina", "fuente": "pexels", "id": "3722212", "autor": "Magda Ehlers", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "capacitor": { "titulo": "Capacitor", "fuente": "pexels", "id": "7116600", "foco": [0.46, 0.63], "zoom": 1.6 },
+    "contactor": { "titulo": "Contactor", "fuente": "pexels", "id": "28942196", "foco": [0.3, 0.45], "zoom": 1.7 },
+    "motor-ventilador": { "titulo": "Motor ventilador", "fuente": "pexels", "id": "3964341", "foco": [0.4, 0.45], "zoom": 1.45 },
+    "control-remoto": { "titulo": "Control remoto", "fuente": "pexels", "id": "16695385", "foco": [0.55, 0.55], "zoom": 1.15 },
+    "tuberia-cobre": { "titulo": "Tubería de cobre", "fuente": "pexels", "id": "3721272", "foco": [0.5, 0.6], "zoom": 1.0 },
+    "soporte": { "titulo": "Soporte de condensadora", "fuente": "pexels", "id": "41253532", "foco": [0.36, 0.58], "zoom": 1.2 }
+  },
+  "servicios": {
+    "neveras": { "titulo": "Técnico revisando un equipo de refrigeración", "fuente": "pexels", "id": "32588555", "autor": "Bulat843", "foco": [0.5, 0.42], "zoom": 1.0 },
+    "lavadoras": { "titulo": "Técnico reparando un electrodoméstico", "fuente": "pexels", "id": "38190070", "autor": "Bulat843", "foco": [0.5, 0.55], "zoom": 1.0 },
+    "cocinas": { "titulo": "Técnico reparando una pieza", "fuente": "pexels", "id": "37492288", "foco": [0.55, 0.6], "zoom": 1.0 },
+    "aires": { "titulo": "Técnico trabajando en un aire acondicionado", "fuente": "pexels", "id": "5463581", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "domicilio": { "titulo": "Cajas de herramientas listas para la visita", "fuente": "pexels", "id": "4792489", "foco": [0.5, 0.55], "zoom": 1.0 }
+  },
+  "ambiente": {
+    "taller": { "titulo": "Cajas de repuestos en el estante", "fuente": "pexels", "id": "6169029", "anchos": [960, 1600, 2400] }
+  }
+}
