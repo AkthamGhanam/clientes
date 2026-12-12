@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel del Administrador</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #e7ecf3;
+      display: flex;
+      min-height: 100vh;
+      padding: 30px;
+      gap: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 20px;
+      color: #333;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: fit-content;
+      transition: transform 0.4s ease, box-shadow 0.4s ease;
+    }
+    .glass-panel:hover {
+      transform: scale(1.01);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    }
+    h2 {
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    th {
+      background: rgba(255, 255, 255, 0.3);
+    }
+    .summary {
+      font-size: 18px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="glass-panel" style="flex: 2;">
+    <h2>Reservas</h2>
+    <table id="tabla-reservas">
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Cédula</th>
+          <th>Fecha</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="glass-panel" style="max-width: 350px;">
+    <h2>Resumen</h2>
+    <div class="summary">
+      <p><strong>Horas Totales:</strong> <span id="horas-totales">0</span></p>
+      <p><strong>Dinero Total:</strong> $<span id="dinero-total">0.00</span></p>
+      <p><strong>Canchas Ocupadas:</strong> <span id="canchas-ocupadas">0</span></p>
+    </div>
+  </div>
+
+<script>
+  const precioHora = 30;
+
+  fetch("http://127.0.0.1:5000/show")
+    .then(res => res.json())
+    .then(data => {
+      console.log("Respuesta del servidor:", data);
+      const reservas = data.resultado;
+
+      if (!Array.isArray(reservas)) {
+        console.error("El campo 'resultado' no es un array:", reservas);
+        alert("Error: la respuesta del servidor no tiene el formato esperado.");
+        return;
+      }
+
+      if (reservas.length === 0) {
+        alert("No hay reservas registradas.");
+        return;
+      }
+
+      const tbody = document.querySelector("#tabla-reservas tbody");
+      tbody.innerHTML = "";
+
+      let totalHoras = 0;
+      let totalDinero = 0;
+      let canchasOcupadas = 0;
+
+      reservas.forEach((reserva) => {
+        const tr = document.createElement("tr");
+
+        const cliente = `${reserva.nombre_usuario} ${reserva.apellido_usuario}`;
+        const horaIni = parseInt(reserva.hora_reserva?.split(":")[0]) || 0;
+        const horaFin = parseInt(reserva.hora_termino?.split(":")[0]) || 0;
+        const horas = Math.max(0, horaFin - horaIni);
+
+        totalHoras += horas;
+        totalDinero += horas * precioHora;
+
+        if (["pendiente", "ocupado"].includes(reserva.estado_reserva?.toLowerCase())) {
+          canchasOcupadas++;
+        }
+
+        tr.innerHTML = `
+          <td>${cliente}</td>
+          <td>${reserva.cedula_usuario}</td>
+          <td>${reserva.fecha_reserva}</td>
+          <td>${reserva.hora_inicio}</td>
+          <td>${reserva.hora_termino}</td>
+          <td>${reserva.estado_reserva}</td>
+          <td><button data-id="${reserva.user_id}" class="eliminar-btn">Eliminar</button></td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("horas-totales").textContent = totalHoras;
+      document.getElementById("dinero-total").textContent = totalDinero.toFixed(2);
+      document.getElementById("canchas-ocupadas").textContent = canchasOcupadas;
+
+      // Botones de eliminación
+      document.querySelectorAll(".eliminar-btn").forEach(button => {
+        button.addEventListener("click", () => {
+          const userId = button.getAttribute("data-id");
+
+          if (!confirm("¿Estás seguro de eliminar este usuario y sus reservas?")) return;
+
+          fetch("http://127.0.0.1:5000/delete", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ eliminar: userId })
+          })
+          .then(res => res.json())
+          .then(resp => {
+            if (resp.mensaje) {
+              alert("Usuario eliminado correctamente.");
+              button.closest("tr").remove();
+            } else {
+              alert("Error: " + (resp.error || "No se pudo eliminar."));
+            }
+          })
+          .catch(err => {
+            console.error("Error eliminando:", err);
+            alert("Hubo un error al eliminar.");
+          });
+        });
+      });
+    })
+    .catch(err => {
+      console.error("Error al obtener reservas:", err);
+      alert("No se pudieron cargar las reservas. Revisa la conexión o la URL.");
+    });
+</script>
+
+</body>
+</html>

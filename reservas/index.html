@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reserva de Canchas</title>
+  <style>
+    /* Estilos generales */
+     * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f6f8;
+      padding: 2rem;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0 12px;
+      position: relative;
+      height: 100px;
+    }
+
+    .logo {
+      height: 80px;
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .titulo {
+      margin: 0;
+      font-size: 2.5rem;
+      text-align: center;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .tab {
+      padding: 0.8rem 2rem;
+      cursor: pointer;
+      font-weight: 500;
+      border-bottom: 3px solid transparent;
+      transition: 0.3s;
+    }
+
+    .tab.active {
+      border-bottom: 3px solid #007bff;
+      color: #007bff;
+    }
+
+    .grid-container {
+      display: grid;
+      gap: 1.5rem;
+      padding: 0 1rem;
+      /* RESPONSIVE: ajusta las columnas automáticamente */
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      transition: transform 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 1rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-content h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .card-content p {
+      margin-bottom: 0.8rem;
+      font-size: 0.95rem;
+      color: #555;
+    }
+
+    .card-content button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      align-self: flex-start;
+    }
+
+    .card-content button:hover {
+      background-color: #0056b3;
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+    }
+
+    footer {
+      background-color: #23531c;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 30px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: #ffffff;
+    }
+
+    .remodelacion-panel {
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 2.5rem;
+      color: #fff;
+      text-align: center;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin: 2rem auto;
+    }
+
+    .remodelacion-panel .icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      color: #fff;
+    }
+
+    .remodelacion-panel h2 {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .remodelacion-panel p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      opacity: 0.8;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      body {
+        padding: 1rem;
+      }
+
+      .header-content {
+        flex-direction: column;
+        align-items: center;
+        height: auto;
+        padding: 1rem 12px;
+      }
+
+      .logo {
+        position: static;
+        transform: none;
+        margin-bottom: 0.5rem;
+      }
+
+      .titulo {
+        font-size: 1.5rem;
+      }
+
+      .remodelacion-panel {
+        padding: 1.5rem;
+        margin: 1rem auto;
+      }
+
+      .remodelacion-panel .icon {
+        font-size: 3rem;
+      }
+
+      .remodelacion-panel h2 {
+        font-size: 1.5rem;
+      }
+
+      .remodelacion-panel p {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ENCABEZADO CON LOGO Y TÍTULO -->
+  <header>
+    <div class="header-content">
+      <!-- Asegúrate de que la ruta de la imagen sea correcta en tu entorno -->
+      <img src="imagenes/IMG_4602.png" alt="Logo" class="logo" onerror="this.onerror=null;this.src='https://placehold.co/80x80/cccccc/333333?text=Logo';" />
+      <h1 class="titulo">Complejo Deportivo</h1>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="futbol">Canchas de Fútbol</div>
+    <div class="tab" data-tab="padel">Canchas de Pádel</div>
+  </div>
+
+  <!-- SECCIONES -->
+  <div id="futbol" class="content-section active">
+    <div class="grid-container" id="futbol-list"></div>
+  </div>
+
+  <div id="padel" class="content-section">
+    <!-- Panel de remodelación estilo Apple Vision Pro -->
+    <div class="remodelacion-panel">
+      <span class="icon">🚧</span> <!-- Icono de construcción -->
+      <h2>¡En Remodelación!</h2>
+      <p>
+        Nuestras canchas de pádel están siendo mejoradas para ofrecerte la mejor experiencia.
+        Agradecemos tu paciencia y te invitamos a revisar pronto para nuevas actualizaciones.
+      </p>
+    </div>
+  </div>
+
+  <!-- PIE DE PÁGINA -->
+  <footer>
+    &copy; 2025 Nombre de Empresa. Todos los derechos reservados.
+  </footer>
+
+  <!-- SCRIPT JS -->
+  <script>
+    const futbolCanchas = [
+      {
+        nombre: "Cancha Fútbol 1",
+        precio: 29,
+        ubicacion: "Ciudad Deportiva",
+        superficie: "Césped sintético",
+        imagenes: [
+          "imagenes/Futbol-cancha1_foto1.webp",
+          "imagenes/Futbol-cancha1_foto2.jpg",
+          "imagenes/Futbol-cancha1_foto3.jpg"
+        ]
+      },
+      {
+        nombre: "Cancha Fútbol 2",
+        precio: 230,
+        ubicacion: "Complejo Norte",
+        superficie: "Pasto natural",
+        imagenes: [
+          "imagenes/Futbol-cancha2_foto1.jpg",
+          "imagenes/Futbol-cancha2_foto2.jpg",
+          "imagenes/Futbol-cancha2_foto3.jpg"
+        ]
+      },
+      {
+        nombre: "Cancha Fútbol 3",
+        precio: 244,
+        ubicacion: "Ciudad Deportiva",
+        superficie: "Césped sintético",
+        imagenes: [
+          "imagenes/Futbol-cancha3_foto1.jpg",
+          "imagenes/Futbol-cancha3_foto2.jpg",
+          "imagenes/Futbol-cancha3_foto3.jpg"
+        ]
+      },
+      {
+        nombre: "Cancha Fútbol 4",
+        precio: 20,
+        ubicacion: "Complejo Norte",
+        superficie: "Pasto natural",
+        imagenes: [
+          "imagenes/Futbol-cancha2_foto1.jpg",
+          "imagenes/Futbol-cancha2_foto2.jpg",
+          "imagenes/Futbol-cancha2_foto3.jpg"
+        ]
+      },
+      {
+        nombre: "Cancha Fútbol 5",
+        precio: 90,
+        ubicacion: "Ciudad Deportiva",
+        superficie: "Césped sintético",
+        imagenes: [
+          "imagenes/Futbol-cancha3_foto1.jpg",
+          "imagenes/Futbol-cancha3_foto2.jpg",
+          "imagenes/Futbol-cancha3_foto3.jpg"
+        ]
+      }
+    ];
+    
+
+    // Las canchas de pádel ya no se renderizan automáticamente
+    const padelCanchas = [
+      {
+        nombre: "Cancha Pádel 1",
+        precio: 20,
+        ubicacion: "Club Pádel Central",
+        superficie: "Césped azul",
+        imagenes: [
+          "imagenes/Padel-cancha1_foto1.webp",
+          "imagenes/download (2).webp"
+        ]
+      }
+    ];
+
+    function renderCanchas(lista, contenedorId) {
+      const contenedor = document.getElementById(contenedorId);
+      // Limpiar el contenedor antes de renderizar para evitar duplicados si se llama varias veces
+      contenedor.innerHTML = '';
+      lista.forEach(cancha => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        // Fallback para imágenes de cancha en caso de que la URL no cargue
+        const img = document.createElement("img");
+        img.src = cancha.imagenes[0];
+        img.alt = cancha.nombre;
+        img.onerror = function() { this.onerror=null; this.src='https://placehold.co/150x150/cccccc/333333?text=Imagen+no+disponible'; };
+        card.appendChild(img);
+
+        const cardContent = document.createElement("div");
+        cardContent.className = "card-content";
+
+        cardContent.innerHTML = `
+          <h3>${cancha.nombre}</h3>
+          <p>Precio: $${cancha.precio}/hora</p>
+          <p>Ubicación: ${cancha.ubicacion}</p>
+          <p>Superficie: ${cancha.superficie}</p>
+        `;
+
+        const btn = document.createElement("button");
+        btn.textContent = "Reservar";
+        btn.onclick = () => {
+          // Codificar los parámetros para la URL
+          const imagenesStr = cancha.imagenes.map(url => encodeURIComponent(url)).join(",");
+          const url = `reserva.html?nombre=${encodeURIComponent(cancha.nombre)}&precio=${encodeURIComponent(cancha.precio)}&imagenes=${imagenesStr}&ubicacion=${encodeURIComponent(cancha.ubicacion)}&superficie=${encodeURIComponent(cancha.superficie)}`;
+          // Redirigir a la página de reserva
+          window.location.href = url;
+        };
+
+        cardContent.appendChild(btn);
+        card.appendChild(cardContent);
+        contenedor.appendChild(card);
+      });
+    }
+
+    // Renderizar las canchas de fútbol al cargar la página
+    renderCanchas(futbolCanchas, "futbol-list");
+
+    // COMENTADO: Las canchas de pádel ya no se renderizan con este script.
+    // En su lugar, se muestra el panel de remodelación en el HTML.
+    // renderCanchas(padelCanchas, "padel-list");
+
+    // Lógica para el cambio de pestañas
+    const tabs = document.querySelectorAll(".tab");
+    const sections = document.querySelectorAll(".content-section");
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", () => {
+        // Remover la clase 'active' de todas las pestañas y secciones
+        tabs.forEach(t => t.classList.remove("active"));
+        sections.forEach(s => s.classList.remove("active"));
+
+        // Añadir la clase 'active' a la pestaña y sección seleccionada
+        tab.classList.add("active");
+        document.getElementById(tab.getAttribute("data-tab")).classList.add("active");
+      });
+    });
+  </script>
+</body>
+</html>
