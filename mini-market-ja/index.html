@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es-VE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Market J&amp;A · Frutería y víveres</title>
+<meta name="claude:search" content="Sitio web de una frutería de barrio con tienda para hacer pedidos por WhatsApp. Se eligen frutas, hortalizas, tubérculos y aliños con cantidad y punto de madurez, y el pedido sale escrito al chat. Muestra ubicación, horario, teléfono y la fachada del local, con letrero verde, toldo de rayas y stickers naranjas.">
+<meta name="description" content="Frutería y víveres. Fruta, hortalizas, tubérculos y aliños frescos todos los días. Arma tu pedido en línea, envíalo por WhatsApp y te lo tenemos listo para retirar o te lo llevamos.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#1F5130">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_VE">
+<meta property="og:title" content="Mini Market J&amp;A · Tu mercado del día, sin cola">
+<meta property="og:description" content="Arma tu pedido de frutas y verduras, envíalo por WhatsApp y te lo tenemos listo.">
+<meta property="og:image" content="https://akthamghanam.github.io/clientes/mini-market-ja/assets/og-imagen.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/logos/sello-color.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fuentes/fraunces-soft-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fuentes/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<a class="saltar" href="#productos">Saltar a los productos</a>
+
+<p class="aviso-demo" id="aviso-demo" hidden>Vista previa: el teléfono, la dirección y el horario son de ejemplo.</p>
+
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="cabecera__logo" href="#inicio">
+      <img src="assets/logos/logo-principal-negativo.svg" alt="Mini Market J&amp;A, frutería y víveres" width="200" height="57">
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#productos">Productos</a>
+      <a href="#como-pedir">Cómo pedir</a>
+      <a href="#visitanos">Visítanos</a>
+    </nav>
+    <button class="boton-pedido" id="abrir-carrito" type="button" aria-haspopup="dialog" aria-controls="carrito">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <span class="boton-pedido__texto">Mi pedido</span>
+      <span class="contador" id="contador" aria-label="0 productos">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada" aria-labelledby="titulo-portada">
+    <div class="contenedor portada__grid">
+      <div class="portada__texto">
+        <p class="estado" data-estado><span class="estado__punto"></span><span class="estado__texto">Consultando horario…</span></p>
+        <h1 id="titulo-portada">Tu mercado del día, sin cola.</h1>
+        <p class="portada__entrada">Fruta, hortalizas y aliños frescos todos los días. Arma tu pedido aquí, envíalo por WhatsApp y te lo tenemos listo para retirar, o te lo llevamos.</p>
+        <div class="acciones">
+          <a class="boton boton--naranja" href="#productos">Hacer mi pedido</a>
+          <a class="boton boton--claro" href="#visitanos">Cómo llegar</a>
+        </div>
+      </div>
+
+      <div class="portada__arte" aria-hidden="true">
+        <img class="fruta f-pina" src="assets/productos/pina.svg" alt="" width="120" height="120">
+        <img class="fruta f-cambur" src="assets/productos/cambur.svg" alt="" width="120" height="120">
+        <img class="fruta f-lechosa" src="assets/productos/lechosa.svg" alt="" width="120" height="120">
+        <img class="fruta f-coco" src="assets/productos/coco.svg" alt="" width="120" height="120">
+        <img class="fruta f-platano" src="assets/productos/platano.svg" alt="" width="120" height="120">
+        <img class="fruta f-pimenton" src="assets/productos/pimenton.svg" alt="" width="120" height="120">
+        <img class="fruta f-tomate" src="assets/productos/tomate.svg" alt="" width="120" height="120">
+        <div class="fruta f-naranja">
+          <img src="assets/productos/naranja.svg" alt="" width="120" height="120">
+          <img class="sticker" src="assets/logos/sello-color.svg" alt="" width="102" height="76">
+        </div>
+        <div class="cajon"><span></span><span></span><span></span></div>
+        <div class="cartel">
+          <div class="cartel__cabeza"><img src="assets/logos/logotipo-negativo.svg" alt="" width="132" height="31"></div>
+          <div class="cartel__cuerpo">
+            <span class="cartel__producto">Plátano</span>
+            <span class="cartel__precio">Precio del día</span>
+            <span class="cartel__unidad">la unidad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="toldo" aria-hidden="true"></div>
+
+  <section class="pasos" id="como-pedir" aria-labelledby="titulo-pasos">
+    <div class="contenedor pasos__grid">
+      <div class="pasos__intro">
+        <h2 id="titulo-pasos">Pide en tres pasos</h2>
+        <p>Sin registrarte y sin pagar en la web. Tu pedido llega a nuestro WhatsApp y lo preparamos al momento.</p>
+      </div>
+      <ol class="pasos__lista">
+        <li>
+          <h3>Arma tu pedido</h3>
+          <p>Elige productos y cantidades. Si quieres el plátano maduro o el cambur pintón, lo marcas ahí mismo.</p>
+        </li>
+        <li>
+          <h3>Envíalo por WhatsApp</h3>
+          <p>Se abre el chat con tu pedido ya escrito. Te confirmamos el total con el precio del día.</p>
+        </li>
+        <li>
+          <h3>Retíralo o recíbelo</h3>
+          <p>Te lo tenemos listo en el local o te lo llevamos si estás en la zona.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="tienda" id="productos" aria-labelledby="titulo-tienda">
+    <div class="contenedor">
+      <div class="tienda__cabeza">
+        <div>
+          <h2 id="titulo-tienda">Lo que siempre hay</h2>
+          <p class="tienda__nota">Los precios cambian con el mercado: te confirmamos el total por WhatsApp antes de preparar tu pedido.</p>
+        </div>
+        <div class="filtros">
+          <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+          <label class="buscar">
+            <span class="sr">Buscar productos</span>
+            <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <input id="buscar" type="search" placeholder="Busca: papa, cambur, cilantro…" autocomplete="off" enterkeyhint="search" maxlength="40">
+          </label>
+        </div>
+      </div>
+      <p class="sr" id="resultado-busqueda" aria-live="polite"></p>
+      <div id="catalogo" class="catalogo"></div>
+    </div>
+  </section>
+
+  <section class="sello" aria-labelledby="titulo-sello">
+    <div class="contenedor sello__grid">
+      <img class="sello__foto" src="assets/img/stickers-1000.webp" srcset="assets/img/stickers-600.webp 600w, assets/img/stickers-1000.webp 1000w" sizes="(min-width: 900px) 560px, 100vw" alt="Naranjas con el sticker naranja de J&amp;A sobre un fondo verde." width="1000" height="714" loading="lazy">
+      <div>
+        <h2 id="titulo-sello">Busca el sticker J&amp;A</h2>
+        <p>Con él marcamos la fruta seleccionada, cerramos las bolsas y decoramos las cajas. Si lleva el óvalo naranja, salió de nuestro mercado.</p>
+        <a class="boton boton--naranja" href="#productos">Ver productos</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="visita" id="visitanos" aria-labelledby="titulo-visita">
+    <div class="contenedor visita__grid">
+      <img class="visita__foto" src="assets/img/fachada-1400.webp" srcset="assets/img/fachada-760.webp 760w, assets/img/fachada-1400.webp 1400w" sizes="(min-width: 900px) 640px, 100vw" alt="Fachada de Mini Market J&amp;A: letrero verde, toldo de rayas y cajas de fruta en la entrada." width="1400" height="856" loading="lazy">
+      <div class="visita__info">
+        <h2 id="titulo-visita">Escógelo tú mismo en el local</h2>
+        <p class="estado estado--claro" data-estado><span class="estado__punto"></span><span class="estado__texto">Consultando horario…</span></p>
+        <dl class="datos">
+          <div>
+            <dt>Dirección</dt>
+            <dd><span id="dir-calle"></span><br><span id="dir-ciudad"></span><span class="datos__ref" id="dir-ref"></span></dd>
+          </div>
+          <div>
+            <dt>Horario</dt>
+            <dd><ul class="horario" id="horario"></ul></dd>
+          </div>
+          <div>
+            <dt>Teléfono y WhatsApp</dt>
+            <dd class="datos__tel" data-telefono></dd>
+          </div>
+        </dl>
+        <div class="acciones">
+          <a class="boton boton--verde" id="como-llegar" href="#visitanos" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="boton boton--borde" data-llamar href="#visitanos">Llamar</a>
+          <a class="boton boton--borde" data-whatsapp href="#visitanos" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor pie__grid">
+    <div class="pie__marca">
+      <img src="assets/logos/logo-apilado-negativo.svg" alt="Mini Market J&amp;A, frutería y víveres" width="200" height="148" loading="lazy">
+      <p>Tu mercado del día.</p>
+    </div>
+    <div>
+      <h2>Dónde estamos</h2>
+      <p><span data-dir-corta></span></p>
+    </div>
+    <div>
+      <h2>Horario</h2>
+      <ul class="horario horario--pie" id="horario-pie"></ul>
+    </div>
+    <div>
+      <h2>Contacto</h2>
+      <ul class="pie__lista">
+        <li data-telefono></li>
+        <li><a data-whatsapp href="#visitanos" target="_blank" rel="noopener">WhatsApp</a></li>
+        <li id="pie-instagram" hidden><a href="#visitanos" target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <p class="contenedor pie__legal">© <span id="anio">2026</span> Mini Market J&amp;A · Frutería y víveres</p>
+</footer>
+
+<button class="barra-pedido" id="barra-pedido" type="button" aria-controls="carrito" hidden>
+  <span class="barra-pedido__texto" id="barra-texto">Ver mi pedido</span>
+  <span class="barra-pedido__flecha" aria-hidden="true">→</span>
+</button>
+
+<dialog class="carrito" id="carrito" aria-labelledby="carrito-titulo">
+  <div class="carrito__cabeza">
+    <h2 id="carrito-titulo">Tu pedido</h2>
+    <button class="cerrar" type="button" id="cerrar-carrito" aria-label="Cerrar el pedido">
+      <svg class="icono" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="carrito__vista" id="vista-pedido">
+    <div class="carrito__cuerpo">
+      <div class="vacio" id="carrito-vacio">
+        <img src="assets/img/bolsa-640.webp" alt="" width="640" height="440" loading="lazy">
+        <p><strong>Tu bolsa está vacía.</strong> Agrega productos desde la lista y aquí te esperan.</p>
+        <button class="boton boton--verde" type="button" data-cerrar-y-ver>Ver productos</button>
+      </div>
+
+      <ul class="lineas" id="carrito-lista" aria-label="Productos en tu pedido"></ul>
+
+      <form class="formulario" id="form-pedido" novalidate>
+        <h3>Tus datos</h3>
+        <div class="campo">
+          <label for="f-nombre">Nombre</label>
+          <input id="f-nombre" name="nombre" autocomplete="name" maxlength="60" required aria-describedby="e-nombre">
+          <p class="error" id="e-nombre"></p>
+        </div>
+        <div class="campo">
+          <label for="f-telefono">Teléfono <span class="opcional">(opcional)</span></label>
+          <input id="f-telefono" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" placeholder="0414-123-4567" aria-describedby="e-telefono">
+          <p class="error" id="e-telefono"></p>
+        </div>
+        <fieldset class="campo" aria-describedby="e-entrega">
+          <legend>¿Cómo lo recibes?</legend>
+          <div class="segmentos">
+            <label><input type="radio" name="entrega" value="retiro"><span>Lo retiro en el local</span></label>
+            <label id="opcion-delivery"><input type="radio" name="entrega" value="delivery"><span>Delivery</span></label>
+          </div>
+          <p class="error" id="e-entrega"></p>
+        </fieldset>
+        <div class="delivery" id="bloque-delivery" hidden>
+          <p class="nota" id="nota-delivery"></p>
+          <div class="campo">
+            <label for="f-direccion">Dirección de entrega</label>
+            <input id="f-direccion" name="direccion" autocomplete="street-address" maxlength="160" aria-describedby="e-direccion">
+            <p class="error" id="e-direccion"></p>
+          </div>
+          <div class="campo">
+            <label for="f-referencia">Punto de referencia <span class="opcional">(opcional)</span></label>
+            <input id="f-referencia" name="referencia" maxlength="120" placeholder="Ej.: portón verde, frente a la farmacia">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="f-pago">Forma de pago</label>
+          <select id="f-pago" name="pago" aria-describedby="e-pago"></select>
+          <p class="error" id="e-pago"></p>
+        </div>
+        <div class="campo">
+          <label for="f-notas">Notas para el pedido <span class="opcional">(opcional)</span></label>
+          <textarea id="f-notas" name="notas" rows="2" maxlength="300" placeholder="Ej.: aguacates para el fin de semana, tomates bien rojos"></textarea>
+        </div>
+      </form>
+    </div>
+
+    <div class="carrito__pie" id="carrito-pie">
+      <p class="carrito__total" id="carrito-total"></p>
+      <a class="boton boton--whatsapp" id="enviar" href="#carrito" target="_blank" rel="noopener">
+        <svg class="icono icono--relleno" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm5.4 13.4c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>
+        Enviar pedido por WhatsApp
+      </a>
+      <div class="carrito__extra">
+        <button class="enlace" type="button" id="copiar-pedido">Copiar pedido</button>
+        <button class="enlace enlace--peligro" type="button" id="vaciar">Vaciar pedido</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="carrito__vista enviado" id="vista-enviado" hidden>
+    <img class="enviado__sello" src="assets/logos/sello-color.svg" alt="" width="160" height="119">
+    <h3 tabindex="-1" id="enviado-titulo">Tu pedido está en WhatsApp</h3>
+    <p>Abrimos el chat con el pedido <strong id="enviado-codigo"></strong> ya escrito. Solo falta que toques <strong>Enviar</strong> allí. Te respondemos con el total.</p>
+    <p class="nota">¿No se abrió WhatsApp? Copia el pedido y mándalo al <span data-telefono-texto></span>.</p>
+    <details class="enviado__mensaje">
+      <summary>Ver el mensaje</summary>
+      <textarea id="enviado-texto" readonly rows="8" aria-label="Mensaje del pedido"></textarea>
+    </details>
+    <div class="enviado__acciones">
+      <button class="boton boton--verde" type="button" id="copiar-enviado">Copiar pedido</button>
+      <button class="boton boton--borde" type="button" id="nuevo-pedido">Empezar otro pedido</button>
+      <button class="enlace" type="button" id="volver-pedido">Volver a mi pedido</button>
+    </div>
+  </div>
+
+  <p class="sr" id="anuncio-carrito" aria-live="polite"></p>
+  <div class="aviso" id="aviso-carrito" hidden>
+    <span class="aviso__texto"></span>
+    <button class="enlace enlace--claro" type="button" data-deshacer hidden>Deshacer</button>
+  </div>
+</dialog>
+
+<p class="sr" id="anuncio" aria-live="polite"></p>
+<div class="aviso" id="aviso" hidden>
+  <span class="aviso__texto"></span>
+  <button class="enlace enlace--claro" type="button" data-deshacer hidden>Deshacer</button>
+</div>
+
+<noscript><p class="sin-js">Para armar tu pedido necesitas activar JavaScript. También puedes visitarnos en el local.</p></noscript>
+
+<script src="js/config.js"></script>
+<script src="js/pedido.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
