@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jesus Buendia | Sobre Mí</title>
+
+ <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Swiper CSS (Librería para sliders) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <!-- Estilos Locales (Fallbacks incluidos para visualización inmediata) -->
+    <link rel="stylesheet" href="../Estilos/style.css">
+
+</head>
+<body>
+        <!-- Botón WhatsApp Flotante -->
+    <a href="https://wa.me/YOUR_PHONE_NUMBER" target="_blank" class="whatsapp-float" aria-label="Contactar por WhatsApp">
+        <svg width="32" height="32" fill="currentColor" viewBox="0 0 448 512"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.7 17.8 69.4 27.2 106.2 27.2 122.4 0 222-99.6 222-222 0-59.3-23-115.1-65-157.1zM223.9 446.3c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 366.4l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-82.7 184.6-184.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-5.5-2.8-23.2-8.5-44.2-27.1-16.4-14.6-27.4-32.7-30.6-38.1-3.2-5.5-.3-8.5 2.5-11.2 2.5-2.5 5.5-6.5 8.3-9.7 2.8-3.2 3.7-5.5 5.6-9.2 1.9-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 13.2 5.7 23.5 9.2 31.6 11.8 13.3 4.2 25.4 3.6 35 2.2 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+    </a>
+
+    <!-- Navegación -->
+    <div class="nav-container">
+        <nav class="navbar">
+            <a href="../index.html" class="nav-link ">Inicio</a>
+            <a href="../webs/vision.html" class="nav-link">Visión 360°</a>
+            <a href="../webs/sobremi.html" class="nav-link active">Sobre mí</a>
+            <a href="../webs/dart.html" class="nav-link">Metodo Dart</a>
+        </nav>
+    </div>
+
+
+     <section class="sobremi-hero">
+        <div class="sobremi-hero-bg-text">STRATEGY</div>
+        <div class="sobremi-hero-content">
+            <div class="sobremi-hero-text">
+                <span class="sobremi-hero-tag sobremi-reveal">Economista & Estratega B2B</span>
+                <h1 class="sobremi-reveal sobremi-delay-1">Jesus <br><span class="sobremi-blue">Buendia.</span></h1>
+                <p class="sobremi-reveal sobremi-delay-2" style="font-size: 1.5rem; color: #555; max-width: 600px;">
+                    Diseño sistemas de crecimiento de alto rendimiento. Transformo la complejidad económica en rentabilidad exponencial.
+                </p>
+            </div>
+            <div class="sobremi-hero-image-box sobremi-reveal" style="margin-top: 1.5rem;">
+                <img src="../Resource/Adobe Express - file (1).png" alt="Jesús Buendía" style="width: auto; max-width: 90%; max-height: 700px; height: auto; object-fit: contain; display: block; margin: 0 auto;">
+            </div>
+        </div>
+    </section>
+
+    <!-- Logos Section -->
+    <section class="sobremi-logos-section">
+        <p class="sobremi-logos-title">Empresas que confían en mi visión</p>
+        <div class="sobremi-logo-slider">
+            <!-- Logos Duplicados para Loop Infinito -->
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg" alt="IBM"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft"></div>
+            <!-- Duplicados -->
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/5/51/IBM_logo.svg" alt="IBM"></div>
+            <div class="sobremi-logo-item"><img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft"></div>
+        </div>
+    </section>
+
+    <!-- Story Section -->
+    <section class="sobremi-story-section">
+        <div class="sobremi-story-grid">
+            <div class="sobremi-story-label sobremi-reveal">
+                MI<br><span class="sobremi-blue">ADN.</span>
+            </div>
+            <div class="sobremi-story-content">
+                <p class="sobremi-reveal">
+                    Como <strong>Economista</strong>, mi enfoque no se basa en modas pasajeras de marketing, sino en las leyes fundamentales del mercado y la eficiencia operativa.
+                </p>
+                <p class="sobremi-reveal">
+                    He dedicado los últimos 10 años a descifrar por qué algunas empresas escalan sin esfuerzo mientras otras se estancan en el caos. La respuesta siempre está en el <strong>Sistema</strong>.
+                </p>
+                <p class="sobremi-reveal">
+                    Mi trabajo consiste en auditar tu modelo de negocio, identificar los cuellos de botella y aplicar el <strong>Método Dart</strong>: una arquitectura de precisión diseñada para dominar el sector B2B.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact Stats -->
+    <section class="sobremi-impact sobremi-reveal">
+        <div class="sobremi-impact-item">
+            <h3 class="sobremi-counter" data-val="150">0</h3>
+            <p>Millones Gestionados</p>
+        </div>
+        <div class="sobremi-impact-item">
+            <h3 class="sobremi-counter" data-val="12">0</h3>
+            <p>Países Impactados</p>
+        </div>
+        <div class="sobremi-impact-item">
+            <h3 class="sobremi-counter" data-val="350">0</h3>
+            <p>% ROI Promedio</p>
+        </div>
+    </section>
+
+    <!-- Values Grid -->
+    <section class="sobremi-values">
+        <div class="sobremi-values-header sobremi-reveal">
+            <h2>Mi Filosofía de Trabajo</h2>
+        </div>
+        <div class="sobremi-values-grid">
+            <div class="sobremi-value-card sobremi-reveal">
+                <span class="sobremi-value-icon">🎯</span>
+                <h4>Precisión Dart</h4>
+                <p>No disparamos a ciegas. Cada acción está calculada para impactar en el centro del crecimiento de tu empresa.</p>
+            </div>
+            <div class="sobremi-value-card sobremi-reveal sobremi-delay-1">
+                <span class="sobremi-value-icon">⚖️</span>
+                <h4>Rigor Económico</h4>
+                <p>Aplicamos modelos de análisis avanzado para asegurar que cada inversión tenga un retorno predecible.</p>
+            </div>
+            <div class="sobremi-value-card sobremi-reveal sobremi-delay-2">
+                <span class="sobremi-value-icon">🚀</span>
+                <h4>Escalabilidad</h4>
+                <p>Construimos estructuras que soportan el crecimiento masivo sin comprometer la calidad operativa.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="sobremi-final-cta sobremi-reveal">
+        <h2>¿Escribimos el próximo <br><span class="sobremi-blue">caso de éxito?</span></h2>
+        <div class="cta-group">
+         <a style="background: #007bff; color: white; padding: 30px 60px; border-radius: 50px; font-size: 1.3rem; display: inline-block;" href="../webs/vision.html" class="btn btn-primary">Explorar Visión 360°</a>
+        </div>
+    </section>
+
+
+    <footer class="jb-modern-footer">
+    <div class="footer-container">
+        <div class="footer-cta-wrapper">
+            <h2 class="cta-massive-text">¿Listo para escalar? <br><span class="blue-text">Hablemos.</span></h2>
+            <a href="../index.html#contacto" class="cta-round-btn">
+                <span>Empezar Proyecto</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H7M17 7V17"/></svg>
+            </a>
+        </div>
+
+        <div class="footer-main-content">
+            <div class="footer-nav-section">
+                <h4 class="section-label">Explora</h4>
+                <nav class="footer-big-links">
+                    <a href="../webs/sobremi.html" class="big-link">Conoce más sobre mí <span class="link-arrow">→</span></a>
+                    <a href="../webs/dart.html" class="big-link">Vlog: Método Dart <span class="link-tag">Nuevo</span></a>
+                    <a href="../webs/vision.html" class="big-link">Mi Trabajo <span class="link-arrow">→</span></a>
+                </nav>
+            </div>
+
+            <div class="footer-side-section">
+                <div class="social-links-grid">
+                    <a href="#" class="social-item">
+                        <span class="platform">Instagram</span>
+                        <span class="handle">@jesusbuendia</span>
+                    </a>
+                    <a href="#" class="social-item">
+                        <span class="platform">LinkedIn</span>
+                        <span class="handle">Jesus Buendia</span>
+                    </a>
+                    <a href="#" class="social-item">
+                        <span class="platform">X (Twitter)</span>
+                        <span class="handle">@jbuendia_b2b</span>
+                    </a>
+                </div>
+                
+                <div class="footer-legal-box">
+                    <p class="copyright-text">&copy; 2026 Jesus Buendia. Economista & Estratega.</p>
+                    <div class="legal-links">
+                        <a href="#">Privacidad</a>
+                        <a href="#">Términos</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<script src="../Script/script.js"></script>
+</body>
+</html>
