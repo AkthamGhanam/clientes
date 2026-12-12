@@ -7,8 +7,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const P = require('../js/pedido.js');
-const { TIENDA, PRODUCTOS, CATEGORIAS } = require('../js/config.js');
+const C = require('../js/cita.js');
+const { TIENDA, PRODUCTOS, CATEGORIAS, EQUIPOS, MOTIVOS } = require('../js/config.js');
 
 const RAIZ = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
@@ -26,7 +26,7 @@ function fichaGoogle() {
 test('JSON-LD: teléfono, dirección, coordenadas, mapa, horario y servicios iguales a config.js', () => {
   const t = fichaGoogle();
   assert.equal(t.name, TIENDA.nombre);
-  assert.equal(P.soloDigitos(t.telephone), TIENDA.whatsapp);
+  assert.equal(C.soloDigitos(t.telephone), TIENDA.whatsapp);
   assert.equal(t.address.streetAddress, TIENDA.direccion.calle);
   assert.equal(t.address.addressLocality, TIENDA.direccion.sector);
   assert.equal(t.address.postalCode, TIENDA.direccion.codigoPostal);
@@ -38,6 +38,7 @@ test('JSON-LD: teléfono, dirección, coordenadas, mapa, horario y servicios igu
   assert.equal(t.containedInPlace.url, TIENDA.vecino.web);
   assert.ok(!('aggregateRating' in t), 'Google no acepta reseñas propias del negocio en su web');
   assert.equal(t.makesOffer.length, CATEGORIAS.length, 'un servicio por cada tipo de equipo');
+  assert.doesNotMatch(JSON.stringify(t), /domicilio|delivery|pedido/i, 'la ficha no ofrece domicilio, envíos ni pedidos');
 
   // Horario: cada día de config.js aparece una sola vez con las mismas horas.
   const porDia = {};
@@ -60,7 +61,7 @@ test('HTML: dirección, teléfono, horario y enlaces escritos sin depender de Ja
   assert.ok(html.includes(TIENDA.direccion.plusCode), 'código plus visible');
   assert.ok(html.includes(TIENDA.mapa), 'enlace a la ficha de Google Maps');
   assert.ok(html.includes(`href="${TIENDA.vecino.web}"`), 'enlace a Mini Market J&A, en el mismo local');
-  const [grupo] = P.resumirHorario(TIENDA.horario);
+  const [grupo] = C.resumirHorario(TIENDA.horario);
   assert.ok(html.includes(`<span>${grupo.etiqueta}</span><span>${grupo.horas}</span>`), 'horario visible');
 });
 
@@ -75,18 +76,37 @@ test('mapa de Google visible: apunta al local y tiene título', () => {
   assert.match(html, /frame-src https:\/\/www\.google\.com/, 'la política de seguridad debe permitir el mapa');
 });
 
-test('servicio técnico: tarjetas por equipo y orden de servicio completa', () => {
+test('reparación en el local y cita: tarjetas por equipo y formulario completo', () => {
   for (const c of CATEGORIAS) {
-    assert.ok(html.includes(`class="servicio-tarjeta cat-${c.id}"`), `falta la tarjeta de servicio de ${c.id}`);
+    assert.ok(html.includes(`class="servicio-tarjeta cat-${c.id}"`), `falta la tarjeta de reparación de ${c.id}`);
   }
-  for (const id of ['form-servicio', 's-nombre', 's-telefono', 's-equipo', 's-marca', 's-falla', 'opcion-domicilio', 'bloque-domicilio', 's-direccion', 's-referencia', 's-momento', 'orden-codigo']) {
+  for (const id of ['cita', 'form-cita', 't-motivos', 't-dias', 't-hora', 't-equipo', 't-marca', 't-detalle', 't-nombre', 't-telefono',
+    'cita-codigo', 'ticket-dia', 'ticket-hora', 'ticket-motivo', 'ticket-equipo', 'ticket-sello']) {
     assert.ok(html.includes(`id="${id}"`), `falta #${id}`);
   }
-  assert.equal((html.match(/data-equipo="/g) || []).length, CATEGORIAS.length, 'cada tarjeta lleva su botón «Pedir técnico»');
+  for (const campo of ['motivo', 'fecha', 'hora', 'equipo', 'detalle', 'nombre', 'telefono']) {
+    assert.ok(html.includes(`id="et-${campo}"`), `falta el mensaje de error de ${campo}`);
+  }
+  // Los botones «Agendar…» llevan a la cita con un equipo y un motivo que existen en config.js.
+  const equipos = [...html.matchAll(/data-equipo="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(equipos.length, CATEGORIAS.length, 'cada tarjeta lleva su botón «Agendar reparación»');
+  for (const e of equipos) assert.ok(EQUIPOS.includes(e), `equipo desconocido: ${e}`);
+  for (const m of html.matchAll(/data-motivo="([^"]+)"/g)) assert.ok(MOTIVOS.some((x) => x.id === m[1]), `motivo desconocido: ${m[1]}`);
+  assert.ok((html.match(/href="#cita"/g) || []).length >= 6, 'la cita se puede abrir desde la cabecera, la portada, el catálogo y la reparación');
+});
+
+test('sin compras ni domicilio: no hay lista, carrito, envíos ni barra de progreso', () => {
+  for (const resto of ['id="carrito"', 'barra-pedido', 'class="agregar"', 'id="buscar"', 'class="progreso"', 'id="f-pago"', 'servicio a domicilio', 'Envío a domicilio', 'pedido.js']) {
+    assert.ok(!html.includes(resto), `quedó «${resto}» en index.html`);
+  }
+  const respuesta = html.match(/<summary>¿Reparan a domicilio\?<\/summary>\s*<div class="preguntas__respuesta">\s*<p>([^<]*)/);
+  assert.ok(respuesta && respuesta[1].startsWith('No.'), 'la pregunta frecuente aclara que no reparan a domicilio');
+  const css = fs.readFileSync(path.join(RAIZ, 'css', 'estilos.css'), 'utf8');
+  assert.ok(!css.includes('.progreso'), 'sin barra de progreso');
 });
 
 test('contacto: formulario, canales y preguntas frecuentes', () => {
-  for (const id of ['form-contacto', 'c-nombre', 'c-motivo', 'c-mensaje', 'pregunta-delivery', 'pregunta-domicilio']) {
+  for (const id of ['form-contacto', 'c-nombre', 'c-motivo', 'c-mensaje']) {
     assert.ok(html.includes(`id="${id}"`), `falta #${id}`);
   }
   assert.ok((html.match(/class="canal[ "]/g) || []).length >= 4, 'faltan canales de contacto');

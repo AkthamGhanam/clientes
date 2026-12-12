@@ -254,16 +254,14 @@
     vuelo.oncancel = terminar;
   }
 
-  /** Sombra de la cabecera cuando la página ya bajó, y la barrita naranja de cuánto falta por ver. */
+  /** Sombra de la cabecera cuando la página ya bajó. */
   function prepararCabecera() {
     const cabecera = $('#cabecera');
     let pendiente = false;
     const revisar = () => {
       pendiente = false;
       const y = window.scrollY;
-      const recorrido = document.documentElement.scrollHeight - window.innerHeight;
       cabecera.classList.toggle('con-sombra', y > 8);
-      cabecera.style.setProperty('--avance', recorrido > 0 ? Math.min(1, y / recorrido).toFixed(4) : '0');
     };
     const pedir = () => {
       if (pendiente) return;

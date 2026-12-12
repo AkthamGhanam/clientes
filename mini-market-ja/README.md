@@ -103,7 +103,7 @@ El archivo `_headers` aplica cabeceras de seguridad en Netlify y Cloudflare Page
 
 Usan solo `transform`, `translate` y `opacity`, así que no mueven el resto de la página:
 - **Portada:** sube el cajón, las frutas caen una por una y rebotan, el cartel del precio queda colgando y meciéndose, el sticker se estampa sobre el coco y el toldo se despliega. Después, en computadora, las frutas siguen al ratón con un poco de profundidad y saltan al pasarles por encima.
-- **Al bajar por la página:** una barra naranja arriba marca cuánto falta, el menú subraya la sección en la que estás, los pasos se unen con una línea punteada, las tarjetas aparecen en cascada y la foto de mercado se mueve más lento que la página (paralaje).
+- **Al bajar por la página:** el menú subraya la sección en la que estás, los pasos se unen con una línea punteada, las tarjetas aparecen en cascada y la foto de mercado se mueve más lento que la página (paralaje).
 - **Cifras y mapa:** los números cuentan hasta su valor, el sticker se estampa, el mapa se destapa de arriba abajo y el pin rebota.
 - **Cinta de productos:** corre sola y se detiene al pasar el ratón.
 - **Contacto:** las tarjetas suben al pasarles por encima y las preguntas frecuentes se abren deslizándose (una a la vez).

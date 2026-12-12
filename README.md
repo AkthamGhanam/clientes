@@ -4,7 +4,7 @@
 |---|---|---|
 | Bohorques & Asociados | Rediseño de la página de inicio | [Ver página](https://akthamghanam.github.io/clientes/bohorques-asociados/) · [Detalles](bohorques-asociados/README.md) |
 | Mini Market J&A | Web de la frutería con pedidos por WhatsApp | [Ver página](https://akthamghanam.github.io/clientes/mini-market-ja/) · [Detalles](mini-market-ja/README.md) |
-| Servitécnica J&A | Web de repuestos y servicio técnico (mismo local de Mini Market J&A) con pedidos y órdenes por WhatsApp | [Ver página](https://akthamghanam.github.io/clientes/servitecnica-ja/) · [Detalles](servitecnica-ja/README.md) |
+| Servitécnica J&A | Web de repuestos y servicio técnico (mismo local de Mini Market J&A) con catálogo de repuestos y citas en el local por WhatsApp | [Ver página](https://akthamghanam.github.io/clientes/servitecnica-ja/) · [Detalles](servitecnica-ja/README.md) |
 | Peluso's Pizzería | Web de la pizzería | [Ver página](https://akthamghanam.github.io/clientes/pelusos/) |
 | Pistazie | Web de waffles, crêpes y café en Valencia | [Ver página](https://akthamghanam.github.io/clientes/pistazie/) |
 | Bytes Technology | Sitio web: portada, desarrollo web, sistemas, ANA AI y equipo | [Ver página](https://akthamghanam.github.io/clientes/bytes/) · [Detalles](bytes/README.md) |

@@ -23,8 +23,7 @@
     "neveras": { "titulo": "Técnico revisando un equipo de refrigeración", "fuente": "pexels", "id": "32588555", "autor": "Bulat843", "foco": [0.5, 0.42], "zoom": 1.0 },
     "lavadoras": { "titulo": "Técnico reparando un electrodoméstico", "fuente": "pexels", "id": "38190070", "autor": "Bulat843", "foco": [0.5, 0.55], "zoom": 1.0 },
     "cocinas": { "titulo": "Técnico reparando una pieza", "fuente": "pexels", "id": "37492288", "foco": [0.55, 0.6], "zoom": 1.0 },
-    "aires": { "titulo": "Técnico trabajando en un aire acondicionado", "fuente": "pexels", "id": "5463581", "foco": [0.5, 0.5], "zoom": 1.0 },
-    "domicilio": { "titulo": "Cajas de herramientas listas para la visita", "fuente": "pexels", "id": "4792489", "foco": [0.5, 0.55], "zoom": 1.0 }
+    "aires": { "titulo": "Técnico trabajando en un aire acondicionado", "fuente": "pexels", "id": "5463581", "foco": [0.5, 0.5], "zoom": 1.0 }
   },
   "ambiente": {
     "taller": { "titulo": "Cajas de repuestos en el estante", "fuente": "pexels", "id": "6169029", "anchos": [960, 1600, 2400] }
