@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fórmulas — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+<style>
+  .fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .fcard { background: var(--onix-2); border: 1px solid var(--grafito); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .fcard h3 { margin: 0; font-size: 17px; }
+  .fcard .ex { font-family: var(--serif); color: var(--platino); font-size: 15px; font-variant-numeric: lining-nums; }
+  .fcard .ins { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  .fcard .ins label { font-size: 11.5px; color: var(--gris); display: flex; flex-direction: column; gap: 3px; }
+  .fcard .ins input { background: var(--onix); border: 1px solid var(--grafito-2); color: var(--blanco); font: 500 13px var(--sans); padding: 5px 7px; border-radius: 3px; width: 100%; }
+  .fcard .ins input:focus { outline: 1px solid var(--oro); }
+  .fcard .res { font-family: var(--serif); font-size: 24px; color: var(--oro); font-variant-numeric: lining-nums; }
+  .fcard .para { font-size: 12.5px; color: var(--gris); }
+  .fcard a { font-size: 12px; }
+  .filtro { width: 100%; max-width: 380px; background: var(--onix-2); border: 1px solid var(--grafito-2); color: var(--blanco); font: 14px var(--sans); padding: 9px 12px; border-radius: 12px; margin-bottom: 16px; }
+  dl.glos { display: grid; grid-template-columns: minmax(160px, 240px) 1fr; gap: 8px 20px; margin: 0; }
+  dl.glos dt { color: var(--blanco); font-family: var(--serif); font-size: 16px; }
+  dl.glos dd { margin: 0; color: var(--platino); font-size: 14px; border-bottom: 1px solid var(--grafito); padding-bottom: 8px; }
+  @media (max-width: 560px) { dl.glos { grid-template-columns: 1fr; } dl.glos dd { margin-bottom: 6px; } }
+</style>
+</head>
+<body data-paso="e1p1" data-tema="16-formulas">
+<main>
+  <div class="cabecera">
+    <span class="ante">16 · Repaso</span>
+    <h1>Fórmulas y glosario</h1>
+    <p class="lead">Todas las fórmulas del paso en un solo lugar, y cada una se puede calcular. Cambia un valor y el resultado se actualiza.</p>
+    <div class="indice-local"></div>
+  </div>
+  <section class="herr" id="formulas" data-nombre="Calculadoras">
+    <h2>Formulario calculable</h2>
+    <input class="filtro" id="filtro" type="search" placeholder="Buscar fórmula (ej. elasticidad, real, equilibrio)">
+    <div class="fgrid" id="fgrid"></div>
+  </section>
+  <section class="herr" id="glosario" data-nombre="Glosario">
+    <h2>Glosario</h2>
+    <dl class="glos" id="glos"></dl>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct } = AK;
+  const F = [
+    { t: "Elasticidad precio (punto medio)", ex: "[(Q₂ − Q₁) ÷ Q̄] ÷ [(P₂ − P₁) ÷ P̄]", tema: "03-elasticidad#punto-medio",
+      in: [["p1", "P₁", 10], ["p2", "P₂", 12], ["q1", "Q₁", 1000], ["q2", "Q₂", 850]],
+      f: (v) => { const e = ((v.q2 - v.q1) / ((v.q1 + v.q2) / 2)) / ((v.p2 - v.p1) / ((v.p1 + v.p2) / 2)); return [n(e, 2), Math.abs(e) > 1 ? "Elástica" : Math.abs(e) < 1 ? "Inelástica" : "Unitaria"]; }, para: "|E| > 1 elástica; < 1 inelástica" },
+    { t: "Ingreso total", ex: "P × Q", tema: "03-elasticidad#ingreso", in: [["p", "Precio", 12], ["q", "Cantidad", 850]], f: (v) => [money(v.p * v.q, 2)], para: "Sube con el precio si la demanda es inelástica" },
+    { t: "Margen de contribución unitario", ex: "P − costo variable unitario", tema: "13-metodo#beneficio", in: [["p", "Precio", 50], ["cv", "Costo variable", 30]], f: (v) => [money(v.p - v.cv, 2), pct((v.p - v.cv) / v.p) + " del precio"], para: "Lo que deja cada venta para los fijos" },
+    { t: "Punto de equilibrio", ex: "costos fijos ÷ margen unitario", tema: "13-metodo#beneficio", in: [["cf", "Costos fijos", 9000], ["p", "Precio", 45], ["cv", "Costo variable", 9]], f: (v) => [n(Math.ceil(v.cf / (v.p - v.cv))) + " unidades"], para: "Redondear siempre hacia arriba" },
+    { t: "Volumen tolerable al subir el precio", ex: "ΔP ÷ (MC + ΔP)", tema: "03-elasticidad#tolerable", in: [["mc", "Margen MC", 2], ["dp", "Subida ΔP", 0.6]], f: (v) => [pct(v.dp / (v.mc + v.dp))], para: "Pérdida máxima de ventas sin ganar menos" },
+    { t: "Volumen necesario al bajar el precio", ex: "ΔP ÷ (MC − ΔP)", tema: "03-elasticidad#tolerable", in: [["mc", "Margen MC", 2], ["dp", "Bajada ΔP", 0.6]], f: (v) => [v.mc > v.dp ? pct(v.dp / (v.mc - v.dp)) : "imposible"], para: "Aumento mínimo de ventas para quedar igual" },
+    { t: "Beneficio económico", ex: "beneficio contable − costos de oportunidad", tema: "01-seis-ideas#oportunidad", in: [["bc", "Contable/mes", 2000], ["s", "Sueldo alternativo", 1800], ["k", "Capital", 30000], ["r", "Rend. anual %", 10]], f: (v) => [money(v.bc - v.s - v.k * v.r / 100 / 12)], para: "Incluye el tiempo y el capital del dueño" },
+    { t: "Costo marginal", ex: "ΔCT ÷ ΔQ", tema: "04-costos#curvas", in: [["c1", "CT₁", 5000], ["c2", "CT₂", 5030], ["q1", "Q₁", 100], ["q2", "Q₂", 101]], f: (v) => [money((v.c2 - v.c1) / (v.q2 - v.q1), 2)], para: "Decide pedidos extra y cantidad óptima" },
+    { t: "Costo total medio", ex: "CT ÷ Q", tema: "04-costos#curvas", in: [["ct", "Costo total", 5000], ["q", "Cantidad", 100]], f: (v) => [money(v.ct / v.q, 2)], para: "Decide si seguir en el negocio a largo plazo" },
+    { t: "Regla de cierre", ex: "corto: P ≥ CVMe · largo: P ≥ CTMe", tema: "05-cuanto-producir#empresa", in: [["p", "Precio", 10], ["cvme", "CVMe", 6], ["ctme", "CTMe", 11]], f: (v) => [v.p >= v.ctme ? "Seguir" : v.p >= v.cvme ? "Operar a corto plazo" : "Cerrar"], para: "Si no, cerrar o salir pierde menos" },
+    { t: "PIB por el gasto", ex: "C + I + G + (X − M)", tema: "08-pib-ciclo#gasto", in: [["c", "C", 600], ["i", "I", 180], ["g", "G", 170], ["x", "X", 220], ["m", "M", 240]], f: (v) => [n(v.c + v.i + v.g + v.x - v.m)], para: "Solo bienes y servicios finales" },
+    { t: "Crecimiento real", ex: "(1 + nominal) ÷ (1 + inflación) − 1", tema: "09-inflacion#ventas-reales", in: [["g", "Nominal %", 40], ["pi", "Inflación %", 50]], f: (v) => [AK.signo((1 + v.g / 100) / (1 + v.pi / 100) - 1, 2)], para: "Nunca restes con inflación alta" },
+    { t: "Tasa real (Fisher)", ex: "(1 + nominal) ÷ (1 + inflación) − 1", tema: "10-tasas-interes#fisher", in: [["i", "Nominal %", 12], ["pi", "Inflación %", 8]], f: (v) => [AK.signo((1 + v.i / 100) / (1 + v.pi / 100) - 1, 2)], para: "Negativa: conviene deber, no ahorrar en moneda local" },
+    { t: "Valor presente", ex: "F ÷ (1 + r)ⁿ", tema: "10-tasas-interes#vp", in: [["f", "Flujo F", 10000], ["r", "Tasa %", 10], ["t", "Años n", 5]], f: (v) => [money(v.f / Math.pow(1 + v.r / 100, v.t))], para: "Tasas altas castigan los flujos lejanos" },
+    { t: "Ecuación cuantitativa", ex: "M × V = P × Y", tema: "09-inflacion#cuantitativa", in: [["m", "%M", 30], ["vv", "%V", 0], ["y", "%Y", 3]], f: (v) => [AK.signo((1 + v.m / 100) * (1 + v.vv / 100) / (1 + v.y / 100) - 1), "inflación implícita"], para: "Emisión sin producción = inflación" },
+    { t: "Precio por reposición", ex: "precio en $ × tipo de cambio de hoy", tema: "11-tipo-cambio#reposicion", in: [["pu", "Precio en $", 15], ["tc", "Tipo de cambio", 52]], f: (v) => [n(v.pu * v.tc) + " Bs"], para: "Mantiene el margen real" },
+    { t: "IPC e inflación", ex: "costo canasta hoy ÷ costo base × 100", tema: "09-inflacion#ipc", in: [["b", "Canasta base", 100], ["h", "Canasta hoy", 112]], f: (v) => [n(100 * v.h / v.b, 1), "inflación " + AK.signo(v.h / v.b - 1)], para: "Canasta fija de consumo" },
+    { t: "Equilibrio lineal", ex: "P* = (a − c) ÷ (b + d)", tema: "02-oferta-demanda#equilibrio", in: [["a", "a", 100], ["b", "b", 2], ["c", "c", -20], ["d", "d", 3]], f: (v) => { const P = (v.a - v.c) / (v.b + v.d); return [money(P, 2), "Q* = " + n(v.a - v.b * P, 1)]; }, para: "Qd = a − bP · Qo = c + dP" },
+    { t: "Tasa de desempleo", ex: "desempleados ÷ población activa", tema: "12-tablero-macro#desempleo", in: [["d", "Desempleados", 1270], ["pa", "Población activa", 14000]], f: (v) => [pct(v.d / v.pa)], para: "Friccional + estructural + cíclico" }
+  ];
+  const grid = document.getElementById("fgrid");
+  grid.innerHTML = F.map((f, i) => `<div class="fcard" data-s="${AK.esc((f.t + " " + f.ex + " " + f.para).toLowerCase())}">
+      <h3>${f.t}</h3><div class="ex">${f.ex}</div>
+      <div class="ins">${f.in.map(([k, l, val]) => `<label>${l}<input type="number" step="any" value="${val}" data-k="${k}"></label>`).join("")}</div>
+      <div><div class="res" id="r${i}"></div><div class="para" id="s${i}"></div></div>
+      <div class="para">${f.para} · <a href="${f.tema.replace("#", ".html#")}">abrir herramienta</a></div></div>`).join("");
+  grid.querySelectorAll(".fcard").forEach((card, i) => {
+    const calc = () => { const v = {}; card.querySelectorAll("input").forEach((x) => (v[x.dataset.k] = Number(x.value))); const r = F[i].f(v); card.querySelector("#r" + i).textContent = r[0]; card.querySelector("#s" + i).textContent = r[1] || ""; };
+    card.querySelectorAll("input").forEach((x) => (x.oninput = calc)); calc();
+  });
+  document.getElementById("filtro").oninput = (e) => { const q = e.target.value.toLowerCase().trim(); grid.querySelectorAll(".fcard").forEach((c) => (c.style.display = !q || c.dataset.s.includes(q) ? "" : "none")); };
+
+  const G = [["Ceteris paribus", "Todo lo demás constante. Se cambia un factor a la vez para aislar su efecto."], ["Costo de oportunidad", "Valor de la mejor alternativa a la que se renuncia."], ["Costo hundido", "Gasto ya hecho e irrecuperable; no debe influir en decisiones futuras."], ["Marginal", "Lo adicional: el efecto de una unidad más."], ["Excedente / escasez", "Sobra producto (precio sobre el equilibrio) / falta producto (precio bajo el equilibrio)."], ["Bien normal / inferior", "Su demanda sube / baja cuando sube el ingreso."], ["Sustitutos / complementos", "Se usan en lugar de / junto con otro bien."], ["Economías de escala", "El costo medio baja al aumentar la escala."], ["Poder de mercado", "Capacidad de subir el precio sin perder todas las ventas."], ["Estrategia dominante", "La mejor opción sin importar lo que haga el otro."], ["Colusión", "Acuerdo entre competidores para fijar precios o repartir mercados. Ilegal."], ["Discriminación de precios", "Cobrar distinto según la disposición a pagar."], ["Incidencia", "Quién soporta realmente un impuesto."], ["Externalidad", "Costo o beneficio que recae en terceros sin pago."], ["Selección adversa", "Problema de información antes de la transacción (autos usados)."], ["Riesgo moral", "Cambio de conducta después del contrato (seguros)."], ["PIB real", "PIB medido a precios de un año base, sin efecto de la inflación."], ["IPC", "Índice del costo de una canasta fija de consumo."], ["Política monetaria", "Decisiones del banco central sobre tasas y cantidad de dinero."], ["Política fiscal", "Decisiones del gobierno sobre gasto e impuestos."], ["Depreciación", "Pérdida de valor de una moneda frente a otra."], ["Descalce de monedas", "Ingresos en una moneda y deudas o costos en otra."], ["Paridad del poder de compra", "Idea de que una misma canasta debería costar lo mismo entre países."], ["Costo de reposición", "Lo que cuesta volver a comprar hoy lo que se vendió."]];
+  document.getElementById("glos").innerHTML = G.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("");
+})();
+</script>
+</body>
+</html>

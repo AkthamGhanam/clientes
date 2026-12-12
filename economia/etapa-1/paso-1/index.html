@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Micro y Macro — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1">
+<main>
+  <div class="cabecera">
+    <span class="ante">Etapa 1 · Paso 1</span>
+    <h1>Pensar como economista frente a un negocio</h1>
+    <p class="lead">Microeconomía y macroeconomía con herramientas interactivas: mueve los valores y mira cómo cambian las fórmulas, las tablas y las gráficas. Basado en la guía de estudio del paso (MRU o MIT 14.01).</p>
+  </div>
+  <div id="temas"></div>
+  <div class="idea" style="margin-top:30px"><strong>El hito del paso:</strong> tomar cualquier noticia económica o problema de un negocio y responder en menos de cinco minutos qué cambió, por qué mecanismo afecta, cuánto, qué harán los demás y qué recomiendas.</div>
+</main>
+<script>
+(function () {
+  const paso = TEMARIO.etapas[0].pasos[0];
+  document.getElementById("temas").innerHTML = paso.partes.map((p) => `<div class="bloque" style="margin-top:46px"><span class="ante">${AK.esc(p.nombre)}</span><div class="temas">` +
+    p.temas.map((t) => `<a href="${t.slug}.html"><span class="n">${t.n}</span><b>${AK.esc(t.titulo)}</b><span class="fl">→</span><span class="d">${AK.esc(t.d)}</span></a>`).join("") + `</div></div>`).join("");
+})();
+</script>
+</body>
+</html>

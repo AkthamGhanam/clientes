@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticidad — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="03-elasticidad">
+<main>
+  <div class="cabecera">
+    <span class="ante">03 · Microeconomía</span>
+    <h1>Elasticidad: cuánto reacciona el cliente</h1>
+    <p class="lead">Saber que la cantidad baja cuando sube el precio no basta para decidir. Lo que necesitas es saber <em>cuánto</em> baja. Esta es la base de cualquier recomendación de precios.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="punto-medio" data-nombre="Calculadora de elasticidad">
+    <h2>Calculadora de elasticidad (punto medio)</h2>
+    <div class="intro"><p>Escribe dos puntos: precio y cantidad antes y después. Se usa el promedio como base para que el resultado sea el mismo si el precio sube o baja entre esos dos puntos.</p></div>
+    <div id="t-e"></div>
+  </section>
+
+  <section class="herr" id="ingreso" data-nombre="Elasticidad e ingreso total">
+    <h2>Elasticidad e ingreso total sobre una demanda lineal</h2>
+    <div class="intro"><p>En una demanda recta la elasticidad <strong>cambia a lo largo de la curva</strong>: es elástica arriba (precios altos) e inelástica abajo. El ingreso total P × Q es máximo justo donde |E| = 1. Mueve el precio y observa los dos gráficos.</p></div>
+    <div id="t-it"></div>
+  </section>
+
+  <section class="herr" id="tolerable" data-nombre="Volumen tolerable">
+    <h2>La herramienta del consultor: cuánto volumen puedes perder</h2>
+    <div class="intro"><p>Casi nunca conoces la elasticidad exacta. Por eso se da vuelta la pregunta: ¿cuántas ventas puedo perder al subir el precio sin ganar menos que hoy? Depende del margen de contribución unitario <strong>MC = precio − costo variable</strong>.</p></div>
+    <div class="idea">La asimetría es la lección: los descuentos exigen mucho más volumen del que la gente cree, y las subidas de precio aguantan más pérdida de clientes de lo que el dueño teme.</div>
+    <div id="t-vt"></div>
+  </section>
+
+  <section class="herr" id="otras" data-nombre="Ingreso y cruzada">
+    <h2>Elasticidad ingreso y elasticidad cruzada</h2>
+    <div class="intro"><p>La de ingreso te dice qué pasa con tus ventas en una recesión (los lujos caen más). La cruzada te dice quién es tu competidor de verdad y qué conviene vender junto.</p></div>
+    <div id="t-ot"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+  const tipo = (E) => { const a = Math.abs(E); return a > 1.005 ? "Elástica" : a < 0.995 ? "Inelástica" : "Unitaria"; };
+
+  AK.tool("#t-e", {
+    controls: [
+      { k: "p1", label: "Precio inicial P₁", min: 0.5, max: 100, step: 0.1, value: 10, unit: "$" },
+      { k: "p2", label: "Precio nuevo P₂", min: 0.5, max: 100, step: 0.1, value: 12, unit: "$" },
+      { k: "q1", label: "Cantidad inicial Q₁", min: 1, max: 5000, step: 1, value: 1000 },
+      { k: "q2", label: "Cantidad nueva Q₂", min: 1, max: 5000, step: 1, value: 850 },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Pregunta 11", set: { p1: 10, p2: 12, q1: 1000, q2: 850 } },
+        { label: "Cafetería (caso 1)", set: { p1: 3, p2: 3.6, q1: 2500, q2: 2200 } },
+        { label: "Demanda elástica", set: { p1: 10, p2: 11, q1: 1000, q2: 750 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas", "nota"],
+    update(v, o) {
+      const dq = (v.q2 - v.q1) / ((v.q1 + v.q2) / 2), dp = (v.p2 - v.p1) / ((v.p1 + v.p2) / 2), E = dq / dp;
+      const I1 = v.p1 * v.q1, I2 = v.p2 * v.q2;
+      AK.kpis(o.kpis, [
+        { l: "Elasticidad", v: isFinite(E) ? n(E, 2) : "—", s: isFinite(E) ? tipo(E) : "los precios son iguales", oro: true },
+        { l: "Ingreso antes", v: money(I1), s: "P₁ × Q₁" },
+        { l: "Ingreso después", v: money(I2), s: AK.signo(I2 / I1 - 1) }
+      ]);
+      const pm = Math.max(v.p1, v.p2) * 1.4, qm = Math.max(v.q1, v.q2) * 1.4;
+      const p = AK.plot(o.grafico, { x: [0, qm], y: [0, pm], xl: "Cantidad", yl: "Precio", h: 320 });
+      p.rect(0, 0, v.q1, v.p1, COL.areaB).rect(0, 0, v.q2, v.p2, COL.areaOroSuave);
+      p.path([[v.q1, v.p1], [v.q2, v.p2]], { c: COL.blanco, w: 2.4 });
+      p.pt(v.q1, v.p1, { fill: COL.gris, label: "Antes", lc: COL.gris }).pt(v.q2, v.p2, { label: "Después" }).render();
+      o.grafico.insertAdjacentHTML("beforeend", AK.leyenda([{ area: true, c: COL.areaB, l: "Ingreso antes" }, { area: true, c: COL.areaOroSuave, l: "Ingreso después" }]));
+      AK.formulas(o.formulas, [
+        { t: "%ΔQ (punto medio)", e: `(${n(v.q2)} − ${n(v.q1)}) ÷ ${n((v.q1 + v.q2) / 2, 1)} = <span class="r">${pct(dq)}</span>` },
+        { t: "%ΔP (punto medio)", e: `(${n(v.p2, 2)} − ${n(v.p1, 2)}) ÷ ${n((v.p1 + v.p2) / 2, 2)} = <span class="r">${pct(dp)}</span>` },
+        { t: "Elasticidad precio", e: `E = %ΔQ ÷ %ΔP = ${pct(dq)} ÷ ${pct(dp)} = <span class="r">${n(E, 2)}</span>`, x: "|E| > 1 elástica · |E| < 1 inelástica · |E| = 1 unitaria." },
+        { t: "Con el valor inicial como base (para comparar)", e: `${pct((v.q2 - v.q1) / v.q1)} ÷ ${pct((v.p2 - v.p1) / v.p1)} = ${n(((v.q2 - v.q1) / v.q1) / ((v.p2 - v.p1) / v.p1), 2)}`, x: "Da otro número. Por eso en un examen siempre di qué método usaste." }
+      ]);
+      o.nota.innerHTML = !isFinite(E) ? "Cambia el precio para medir la reacción." :
+        Math.abs(E) < 1 ? `<strong>Inelástica:</strong> la cantidad cambió proporcionalmente menos que el precio, así que ${v.p2 > v.p1 ? "subir" : "bajar"} el precio ${I2 > I1 ? "aumentó" : "redujo"} el ingreso.`
+        : `<strong>Elástica:</strong> la cantidad cambió proporcionalmente más que el precio, así que ${v.p2 > v.p1 ? "subir" : "bajar"} el precio ${I2 > I1 ? "aumentó" : "redujo"} el ingreso.`;
+    }
+  });
+
+  AK.tool("#t-it", {
+    controls: [
+      { k: "a", label: "Precio máximo (la demanda llega a 0)", min: 10, max: 100, step: 1, value: 40, unit: "$" },
+      { k: "q", label: "Cantidad máxima (a precio 0)", min: 100, max: 2000, step: 10, value: 1000 },
+      { k: "p", label: "Precio elegido", min: 0.5, max: 100, step: 0.5, value: 28, unit: "$" }
+    ],
+    out: ["kpis", "grafico", "ingreso:grafico", "formulas"],
+    update(v, o) {
+      const P = Math.min(v.p, v.a - 0.01), Q = v.q * (1 - P / v.a);
+      const E = -(P / Q) * (v.q / v.a);
+      AK.kpis(o.kpis, [
+        { l: "Cantidad", v: n(Q, 0) }, { l: "Elasticidad en ese punto", v: n(E, 2), s: tipo(E), oro: true },
+        { l: "Ingreso total", v: money(P * Q), s: `máximo ${money((v.a / 2) * (v.q / 2))} en P = ${money(v.a / 2, 2)}` }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, v.q * 1.05], y: [0, v.a * 1.08], xl: "Cantidad", yl: "Precio", h: 300 });
+      p.poly([[0, v.a / 2], [0, v.a], [v.q / 2, v.a / 2]], COL.areaOroSuave);
+      p.fn((x) => v.a * (1 - x / v.q), { c: COL.blanco, w: 2.4, to: v.q, label: "D" });
+      p.text(v.q * 0.12, v.a * 0.82, "Elástica |E| > 1", { anchor: "start", c: COL.oro });
+      p.text(v.q * 0.62, v.a * 0.2, "Inelástica |E| < 1", { anchor: "start", c: COL.gris });
+      p.pt(v.q / 2, v.a / 2, { fill: COL.gris, r: 3.5, label: "|E| = 1", lc: COL.gris });
+      p.guide(Q, P, { lx: n(Q, 0), ly: money(P, 2) }).pt(Q, P).render();
+      const g = AK.plot(o.ingreso, { x: [0, v.a], y: [0, (v.a / 2) * (v.q / 2) * 1.15], xl: "Precio", yl: "Ingreso total", h: 240 });
+      g.fn((pp) => pp * v.q * (1 - pp / v.a), { c: COL.platino, w: 2.2, label: "P × Q" });
+      g.vline(v.a / 2, { c: COL.grafito, dash: true, label: "máximo" });
+      g.guide(P, P * Q, { lx: money(P, 1), ly: money(P * Q) }).pt(P, P * Q).render();
+      AK.formulas(o.formulas, [
+        { t: "Demanda", e: `Q = ${n(v.q)} × (1 − P ÷ ${n(v.a)})` },
+        { t: "Elasticidad puntual", e: `E = (ΔQ/ΔP) × (P/Q) = −${n(v.q / v.a, 2)} × ${n(P, 2)} ÷ ${n(Q, 0)} = <span class="r">${n(E, 2)}</span>` },
+        { t: "Regla", e: "Inelástica: subir precio sube el ingreso · Elástica: subir precio baja el ingreso", x: "Por eso los negocios con clientes cautivos suben precios y los que venden algo fácil de reemplazar compiten con promociones." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-vt", {
+    controls: [
+      { k: "p", label: "Precio actual", min: 1, max: 200, step: 0.1, value: 3, unit: "$" },
+      { k: "cv", label: "Costo variable unitario", min: 0, max: 190, step: 0.1, value: 1, unit: "$" },
+      { k: "cambio", label: "Cambio de precio", min: -40, max: 40, step: 1, value: 20, unit: "%" },
+      { k: "q", label: "Unidades vendidas hoy", min: 10, max: 10000, step: 10, value: 2500 },
+      { k: "E", label: "Elasticidad que supones", min: 0, max: 4, step: 0.05, value: 0.7, help: "En valor absoluto. Para ver qué pasaría con el beneficio." },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Café $3 → $3,60", set: { p: 3, cv: 1, cambio: 20, q: 2500, E: 0.7 } },
+        { label: "Café $3 → $2,40", set: { p: 3, cv: 1, cambio: -20, q: 2500, E: 0.7 } },
+        { label: "Pregunta 12 (+10 %)", set: { p: 50, cv: 30, cambio: 10, q: 100, E: 1 } },
+        { label: "Pregunta 12 (−10 %)", set: { p: 50, cv: 30, cambio: -10, q: 100, E: 1 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas", "tabla"],
+    update(v, o) {
+      const mc = v.p - v.cv, dP = v.p * v.cambio / 100, pn = v.p + dP, mcn = pn - v.cv;
+      const tol = mc / mcn - 1; // cambio de volumen que deja igual el margen
+      // cambio de volumen esperado con la elasticidad (punto medio)
+      const pc = (pn - v.p) / ((pn + v.p) / 2), qcMid = -v.E * pc; // % punto medio
+      const qn = v.q * (2 + qcMid) / (2 - qcMid);
+      const m0 = mc * v.q, m1 = mcn * qn;
+      AK.kpis(o.kpis, [
+        { l: v.cambio >= 0 ? "Puedes perder hasta" : "Necesitas vender", v: mcn > 0 ? (v.cambio >= 0 ? pct(-tol) : "+" + pct(tol)) : "Imposible", s: v.cambio >= 0 ? "del volumen sin ganar menos" : "más solo para quedar igual", oro: true },
+        { l: "Margen unitario", v: `${money(mc, 2)} → ${money(mcn, 2)}`, s: "precio − costo variable" },
+        { l: "Con tu elasticidad", v: n(qn, 0) + " u", s: `margen total ${money(m0)} → ${money(m1)} (${AK.signo(m1 / m0 - 1)})` }
+      ]);
+      // curva de asimetría
+      const p = AK.plot(o.grafico, { x: [-40, 40], y: [-100, 200], xl: "Cambio de precio (%)", yl: "Cambio de volumen que deja igual el margen (%)", h: 300, xlab: (x) => (x > 0 ? "+" : "") + n(x) + " %", fy: (y) => n(y) + " %" });
+      p.hline(0, { c: COL.grafito });
+      p.fn((c) => { const m2 = v.p * (1 + c / 100) - v.cv; return m2 > 0 ? (mc / m2 - 1) * 100 : NaN; }, { c: COL.blanco, w: 2.4, n: 300 });
+      p.fn((c) => -v.E * c, { c: COL.gris, dash: true, label: "con tu E", labelAt: [30, -v.E * 30] });
+      if (mcn > 0) p.guide(v.cambio, tol * 100, { lx: (v.cambio > 0 ? "+" : "") + v.cambio + " %", ly: AK.signo(tol, 0) }).pt(v.cambio, tol * 100);
+      p.text(-22, 170, "Bajar precio: exige más volumen", { c: COL.oro, size: 11.5 });
+      p.text(22, -80, "Subir precio: tolera perder", { c: COL.platino, size: 11.5 });
+      p.render();
+      AK.formulas(o.formulas, [
+        { t: "Margen de contribución", e: `MC = ${money(v.p, 2)} − ${money(v.cv, 2)} = <span class="r">${money(mc, 2)}</span>` },
+        v.cambio >= 0
+          ? { t: "Pérdida de volumen tolerable", e: `ΔP ÷ (MC + ΔP) = ${n(dP, 2)} ÷ (${n(mc, 2)} + ${n(dP, 2)}) = <span class="r">${pct(-tol)}</span>` }
+          : { t: "Aumento de volumen necesario", e: `ΔP ÷ (MC − ΔP) = ${n(-dP, 2)} ÷ (${n(mc, 2)} − ${n(-dP, 2)}) = <span class="r">${mcn > 0 ? pct(tol) : "el precio no cubre el costo variable"}</span>` },
+        { t: "Por qué funciona", e: `MC × Q₀ = MC′ × Q₁ → Q₁ ÷ Q₀ = ${n(mc, 2)} ÷ ${n(mcn, 2)} = ${n(mc / mcn, 3)}`, x: "El margen total no cambia si la cantidad nueva es MC ÷ MC′ veces la anterior." }
+      ]);
+      const rows = [-30, -20, -10, -5, 5, 10, 20, 30].map((c) => { const m2 = v.p * (1 + c / 100) - v.cv; const t = m2 > 0 ? mc / m2 - 1 : NaN; return [(c > 0 ? "+" : "") + c + " %", money(v.p * (1 + c / 100), 2), money(m2, 2), { v: isFinite(t) ? AK.signo(t) : "—", cls: c < 0 ? "" : "" }, isFinite(t) ? n(v.q * (1 + t), 0) : "—"]; });
+      AK.tabla(o.tabla, ["Cambio de precio", "Precio", "Margen unitario", "Volumen para quedar igual", "Unidades necesarias"], rows, { hl: (i, r) => r[0] === (v.cambio > 0 ? "+" : "") + v.cambio + " %" });
+    }
+  });
+
+  AK.tool("#t-ot", {
+    controls: [
+      { type: "group", label: "Elasticidad ingreso" },
+      { k: "di", label: "Cambio del ingreso", min: -30, max: 30, step: 1, value: -10, unit: "%" },
+      { k: "dqi", label: "Cambio de la cantidad comprada", min: -60, max: 60, step: 1, value: -25, unit: "%" },
+      { type: "group", label: "Elasticidad cruzada (A respecto de B)" },
+      { k: "dpb", label: "Cambio del precio de B", min: -40, max: 40, step: 1, value: 10, unit: "%" },
+      { k: "dqa", label: "Cambio de la cantidad de A", min: -60, max: 60, step: 1, value: 6, unit: "%" }
+    ],
+    out: ["kpis", "formulas"],
+    update(v, o) {
+      const ei = v.dqi / v.di, ec = v.dqa / v.dpb;
+      const ti = !isFinite(ei) ? "—" : ei < 0 ? "Bien inferior" : ei > 1 ? "Bien de lujo" : "Bien normal (necesidad)";
+      const tc = !isFinite(ec) ? "—" : ec > 0 ? "Sustitutos" : ec < 0 ? "Complementos" : "Independientes";
+      AK.kpis(o.kpis, [
+        { l: "Elasticidad ingreso", v: n(ei, 2), s: ti, oro: true },
+        { l: "Elasticidad cruzada", v: n(ec, 2), s: tc, oro: true }
+      ]);
+      AK.formulas(o.formulas, [
+        { t: "Elasticidad ingreso", e: `${n(v.dqi)} % ÷ ${n(v.di)} % = <span class="r">${n(ei, 2)}</span>`, x: "Positiva: normal. Mayor que 1: lujo (crece más rápido que el ingreso). Negativa: inferior." },
+        { t: "Elasticidad cruzada", e: `${n(v.dqa)} % ÷ ${n(v.dpb)} % = <span class="r">${n(ec, 2)}</span>`, x: "Positiva: sustitutos (si sube B compran más A). Negativa: complementos." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

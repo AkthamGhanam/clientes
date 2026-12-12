@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oferta y demanda — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="02-oferta-demanda">
+<main>
+  <div class="cabecera">
+    <span class="ante">02 · Microeconomía</span>
+    <h1>Oferta y demanda</h1>
+    <p class="lead">El modelo más usado de la economía. Mueve las curvas y mira cómo cambian el precio y la cantidad de equilibrio. Cada pregunta empieza igual: ¿cambió lo que la gente quiere comprar, o lo que se puede vender?</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="equilibrio" data-nombre="Equilibrio y desplazamientos">
+    <h2>Equilibrio y desplazamientos</h2>
+    <div class="intro">
+      <p>Usamos curvas lineales: la demanda <strong>Qd = a − b·P</strong> y la oferta <strong>Qo = c + d·P</strong>. El equilibrio es el precio donde Qd = Qo. Los desplazamientos suman o restan unidades a cada precio: eso es <em>mover la curva</em>.</p>
+    </div>
+    <div class="idea"><strong>Sobre la curva o mover la curva.</strong> Si cambia el precio del propio bien te mueves sobre la curva (cambia la cantidad demandada). Si cambia el ingreso, los gustos, un sustituto o un insumo, se mueve la curva entera.</div>
+    <div id="t-eq"></div>
+  </section>
+
+  <section class="herr" id="determinantes" data-nombre="Qué mueve las curvas">
+    <h2>Qué mueve las curvas</h2>
+    <div class="intro"><p>Cambia cada factor por separado (<em>ceteris paribus</em>) y observa hacia dónde se desplaza cada curva. La curva punteada es la situación de partida.</p></div>
+    <div id="t-det"></div>
+  </section>
+
+  <section class="herr" id="control" data-nombre="Precios máximos y mínimos">
+    <h2>Cuando alguien fija el precio</h2>
+    <div class="intro"><p>Un precio máximo por debajo del equilibrio crea <strong>escasez</strong> (colas, reventa, «bachaqueo»). Un precio mínimo por encima crea <strong>excedente</strong> (cosechas sin vender). La cantidad que de verdad se vende es siempre la menor de las dos.</p></div>
+    <div id="t-ctl"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  /* ---------- 1. Equilibrio ---------- */
+  AK.tool("#t-eq", {
+    controls: [
+      { type: "group", label: "Demanda  Qd = a − b·P" },
+      { k: "a", label: "a · cantidad si el precio fuera 0", min: 40, max: 200, step: 1, value: 100 },
+      { k: "b", label: "b · sensibilidad al precio", min: 0.5, max: 6, step: 0.1, value: 2 },
+      { type: "group", label: "Oferta  Qo = c + d·P" },
+      { k: "c", label: "c · punto de partida", min: -60, max: 40, step: 1, value: -20 },
+      { k: "d", label: "d · respuesta al precio", min: 0.5, max: 6, step: 0.1, value: 3 },
+      { type: "group", label: "Desplazamientos (unidades a cada precio)" },
+      { k: "dD", label: "Demanda ΔD", min: -50, max: 50, step: 1, value: 0, help: "+ más ingreso (bien normal), sube el sustituto, moda. − lo contrario." },
+      { k: "dS", label: "Oferta ΔO", min: -50, max: 50, step: 1, value: 0, help: "+ mejor tecnología, más vendedores. − insumos más caros, sequía, gripe aviar." },
+      { type: "buttons", label: "Casos de la guía", items: [
+        { label: "Huevos 2022 (oferta ↓)", set: { dD: 0, dS: -30 } },
+        { label: "Mascarillas 2020 (demanda ↑)", set: { dD: 40, dS: 0 } },
+        { label: "Ingreso ↑ y harina ↑", set: { dD: 20, dS: -20 } },
+        { label: "Reiniciar", set: { a: 100, b: 2, c: -20, d: 3, dD: 0, dS: 0 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "nota", "formulas", "tabla"],
+    update(v, o) {
+      const P0 = (v.a - v.c) / (v.b + v.d), Q0 = v.a - v.b * P0;
+      const A = v.a + v.dD, C = v.c + v.dS;
+      const P1 = (A - C) / (v.b + v.d), Q1 = A - v.b * P1;
+      const valido = P1 > 0 && Q1 > 0;
+      AK.kpis(o.kpis, [
+        { l: "Precio de equilibrio", v: valido ? money(P1, 2) : "—", s: v.dD || v.dS ? `antes ${money(P0, 2)} · ${AK.signo(P1 / P0 - 1)}` : "P*", oro: true },
+        { l: "Cantidad de equilibrio", v: valido ? n(Q1, 1) : "—", s: v.dD || v.dS ? `antes ${n(Q0, 1)} · ${AK.signo(Q1 / Q0 - 1)}` : "Q*" },
+        { l: "Ingreso del mercado", v: valido ? money(P1 * Q1) : "—", s: "P* × Q*" }
+      ]);
+      const Pmax = Math.max(A / v.b, v.a / v.b) * 1.05;
+      const Qmax = Math.max(A, v.a, 20) * 1.05;
+      const p = AK.plot(o.grafico, { x: [0, Qmax], y: [0, Pmax], xl: "Cantidad (Q)", yl: "Precio (P)",
+        leyenda: [{ c: COL.blanco, l: "Demanda" }, { c: COL.plata, l: "Oferta" }, { c: COL.grafito, l: "Curvas de partida", dash: true }] });
+      const dem = (A0) => (q) => (A0 - q) / v.b, ofe = (C0) => (q) => (q - C0) / v.d;
+      if (v.dD) p.fn(dem(v.a), { c: COL.grafito, dash: true, label: "D₀", lc: COL.gris, to: v.a });
+      if (v.dS) p.fn(ofe(v.c), { c: COL.grafito, dash: true, label: "O₀", lc: COL.gris, from: Math.max(0, v.c) });
+      p.fn(dem(A), { c: COL.blanco, w: 2.4, label: v.dD ? "D₁" : "D", to: Math.max(A, 0) });
+      p.fn(ofe(C), { c: COL.plata, w: 2.4, label: v.dS ? "O₁" : "O", from: Math.max(0, C) });
+      if (v.dD || v.dS) p.pt(Q0, P0, { fill: COL.gris, r: 4 });
+      if (valido) p.guide(Q1, P1, { lx: n(Q1, 1), ly: money(P1, 2) }).pt(Q1, P1, { label: "E" });
+      p.render();
+
+      // explicación en palabras
+      let txt;
+      if (!v.dD && !v.dS) txt = "Mueve ΔD o ΔO para desplazar una curva. Si cambias a, b, c o d cambias la forma del mercado de partida.";
+      else {
+        const dir = (x) => (x > 0.005 ? "sube" : x < -0.005 ? "baja" : "casi no cambia");
+        const qué = [v.dD ? `la demanda se desplaza a la ${v.dD > 0 ? "derecha" : "izquierda"}` : "", v.dS ? `la oferta se desplaza a la ${v.dS > 0 ? "derecha" : "izquierda"}` : ""].filter(Boolean).join(" y ");
+        txt = `<strong>Qué pasó:</strong> ${qué}. El precio ${dir(P1 / P0 - 1)} (${AK.signo(P1 / P0 - 1)}) y la cantidad ${dir(Q1 / Q0 - 1)} (${AK.signo(Q1 / Q0 - 1)}).`;
+        if (v.dD && v.dS && Math.sign(v.dD) !== Math.sign(v.dS)) txt += ` Cuando las dos curvas se mueven en sentidos opuestos, el efecto sobre el precio es seguro y el de la cantidad depende de qué desplazamiento sea más fuerte. Prueba a cambiar el tamaño de cada uno.`;
+        if (v.dD && v.dS && Math.sign(v.dD) === Math.sign(v.dS)) txt += ` Si las dos se mueven hacia el mismo lado, la cantidad es segura y el precio queda indeterminado.`;
+      }
+      o.nota.innerHTML = txt;
+
+      AK.formulas(o.formulas, [
+        { t: "Demanda", e: `Qd = ${n(v.a)}${v.dD ? (v.dD > 0 ? " + " : " − ") + n(Math.abs(v.dD)) : ""} − ${n(v.b, 1)}·P` },
+        { t: "Oferta", e: `Qo = ${n(v.c)}${v.dS ? (v.dS > 0 ? " + " : " − ") + n(Math.abs(v.dS)) : ""} + ${n(v.d, 1)}·P` },
+        { t: "Igualar Qd = Qo", e: `P* = (a − c) ÷ (b + d) = (${n(A)} − ${n(C)}) ÷ (${n(v.b, 1)} + ${n(v.d, 1)}) = <span class="r">${money(P1, 2)}</span>`, x: "Se despeja el precio que hace iguales las dos cantidades." },
+        { t: "Cantidad", e: `Q* = ${n(A)} − ${n(v.b, 1)} × ${n(P1, 2)} = <span class="r">${n(Q1, 1)}</span>` }
+      ]);
+
+      // tabla de valores
+      const paso = Pmax > 60 ? 10 : Pmax > 30 ? 5 : 2;
+      const rows = []; let hlI = -1, best = 1e9;
+      for (let P = 0, i = 0; P <= Pmax; P += paso, i++) {
+        const qd = Math.max(0, A - v.b * P), qo = Math.max(0, C + v.d * P), dif = qd - qo;
+        if (Math.abs(P - P1) < best) { best = Math.abs(P - P1); hlI = i; }
+        rows.push([money(P), n(qd, 1), n(qo, 1), { v: n(dif, 1), cls: dif < 0 ? "neg" : "" }, Math.abs(dif) < 0.5 ? "Equilibrio" : dif > 0 ? "Escasez: suben los precios" : "Excedente: bajan los precios"]);
+      }
+      AK.tabla(o.tabla, ["Precio", "Qd", "Qo", "Qd − Qo", "Qué pasa"], rows, { hl: hlI, maxH: 320 });
+    }
+  });
+
+  /* ---------- 2. Determinantes ---------- */
+  AK.tool("#t-det", {
+    controls: [
+      { type: "group", label: "Demanda" },
+      { k: "tipo", type: "select", label: "Tipo de bien", value: "normal", options: [["normal", "Normal (más ingreso, más demanda)"], ["inferior", "Inferior (más ingreso, menos demanda)"]] },
+      { k: "ing", label: "Ingreso de los compradores", min: -30, max: 30, step: 1, value: 0, unit: "%" },
+      { k: "sus", label: "Precio de un sustituto", min: -30, max: 30, step: 1, value: 0, unit: "%", help: "Si sube Pepsi, se compra más Coca-Cola." },
+      { k: "com", label: "Precio de un complemento", min: -30, max: 30, step: 1, value: 0, unit: "%", help: "Si sube la gasolina, se compran menos camionetas." },
+      { k: "gus", label: "Gustos, moda, expectativas", min: -20, max: 20, step: 1, value: 0 },
+      { type: "group", label: "Oferta" },
+      { k: "ins", label: "Costo de los insumos", min: -30, max: 30, step: 1, value: 0, unit: "%" },
+      { k: "tec", label: "Mejora tecnológica", min: 0, max: 30, step: 1, value: 0, unit: "%" },
+      { k: "ven", label: "Número de vendedores", min: -30, max: 30, step: 1, value: 0, unit: "%" }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const a0 = 100, b = 2, c0 = -20, d = 3;
+      const kI = v.tipo === "normal" ? 0.8 : -0.8;
+      const dD = kI * v.ing + 0.6 * v.sus - 0.6 * v.com + v.gus;
+      const dS = -0.7 * v.ins + 0.8 * v.tec + 0.6 * v.ven;
+      const P0 = (a0 - c0) / (b + d), Q0 = a0 - b * P0;
+      const A = a0 + dD, C = c0 + dS, P1 = (A - C) / (b + d), Q1 = A - b * P1;
+      AK.kpis(o.kpis, [
+        { l: "Desplazamiento demanda", v: (dD >= 0 ? "+" : "") + n(dD, 1), s: dD > 0 ? "a la derecha" : dD < 0 ? "a la izquierda" : "sin cambio" },
+        { l: "Desplazamiento oferta", v: (dS >= 0 ? "+" : "") + n(dS, 1), s: dS > 0 ? "a la derecha" : dS < 0 ? "a la izquierda" : "sin cambio" },
+        { l: "Precio", v: money(P1, 2), s: AK.signo(P1 / P0 - 1) + " vs partida", oro: true },
+        { l: "Cantidad", v: n(Q1, 1), s: AK.signo(Q1 / Q0 - 1) + " vs partida" }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 170], y: [0, 70], xl: "Cantidad (Q)", yl: "Precio (P)" });
+      p.fn((q) => (a0 - q) / b, { c: COL.grafito, dash: true, to: a0 });
+      p.fn((q) => (q - c0) / d, { c: COL.grafito, dash: true });
+      p.fn((q) => (A - q) / b, { c: COL.blanco, w: 2.4, label: "D", to: A });
+      p.fn((q) => (q - C) / d, { c: COL.plata, w: 2.4, label: "O", from: Math.max(0, C) });
+      p.pt(Q0, P0, { fill: COL.gris, r: 4 }).guide(Q1, P1, { lx: n(Q1, 1), ly: money(P1, 2) }).pt(Q1, P1, { label: "E" }).render();
+      AK.formulas(o.formulas, [
+        { t: "Cambio de la demanda (modelo de la herramienta)", e: `ΔD = ${n(kI, 1)}·ingreso + 0,6·sustituto − 0,6·complemento + gustos = <span class="r">${n(dD, 1)}</span>`, x: "Los coeficientes son ilustrativos; el signo es lo que importa." },
+        { t: "Cambio de la oferta", e: `ΔO = −0,7·insumos + 0,8·tecnología + 0,6·vendedores = <span class="r">${n(dS, 1)}</span>` }
+      ]);
+    }
+  });
+
+  /* ---------- 3. Controles de precio ---------- */
+  AK.tool("#t-ctl", {
+    controls: [
+      { k: "modo", type: "select", label: "Tipo de control", value: "max", options: [["max", "Precio máximo (tope)"], ["min", "Precio mínimo (piso)"]] },
+      { k: "pc", label: "Precio fijado", min: 2, max: 45, step: 0.5, value: 16, unit: "$" },
+      { k: "dD", label: "Demanda ΔD", min: -30, max: 30, step: 1, value: 0 }
+    ],
+    out: ["kpis", "grafico", "nota", "formulas"],
+    update(v, o) {
+      const a = 100 + v.dD, b = 2, c = -20, d = 3;
+      const Pe = (a - c) / (b + d), Qe = a - b * Pe;
+      const qd = Math.max(0, a - b * v.pc), qo = Math.max(0, c + d * v.pc);
+      const activo = v.modo === "max" ? v.pc < Pe : v.pc > Pe;
+      const qv = activo ? Math.min(qd, qo) : Qe, brecha = qd - qo;
+      AK.kpis(o.kpis, [
+        { l: "Equilibrio sin control", v: money(Pe, 2), s: `Q* = ${n(Qe, 1)}` },
+        { l: "Cantidad demandada", v: n(qd, 1), s: "al precio fijado" },
+        { l: "Cantidad ofrecida", v: n(qo, 1), s: "al precio fijado" },
+        { l: activo ? (brecha > 0 ? "Escasez" : "Excedente") : "Control", v: activo ? n(Math.abs(brecha), 1) : "No activo", s: activo ? `se venden ${n(qv, 1)}` : (v.modo === "max" ? "el tope está sobre el equilibrio" : "el piso está bajo el equilibrio"), oro: activo }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 140], y: [0, 55], xl: "Cantidad (Q)", yl: "Precio (P)" });
+      p.fn((q) => (a - q) / b, { c: COL.blanco, w: 2.4, label: "D", to: a });
+      p.fn((q) => (q - c) / d, { c: COL.plata, w: 2.4, label: "O" });
+      p.hline(v.pc, { c: COL.oro, w: 1.5, dash: true, label: v.modo === "max" ? "Precio máximo" : "Precio mínimo" });
+      p.pt(Qe, Pe, { fill: COL.gris, r: 4, label: "E", lc: COL.gris });
+      if (activo) {
+        p.pt(qd, v.pc, { r: 4 }).pt(qo, v.pc, { r: 4 });
+        p.path([[Math.min(qd, qo), v.pc], [Math.max(qd, qo), v.pc]], { c: COL.oro, w: 5 });
+        p.text((qd + qo) / 2, v.pc, brecha > 0 ? `Escasez ${n(brecha, 0)}` : `Excedente ${n(-brecha, 0)}`, { dy: v.modo === "max" ? 20 : -12, c: COL.oro, weight: 600 });
+      }
+      p.render();
+      o.nota.innerHTML = !activo
+        ? "El control no tiene efecto: el mercado ya se ubica en un precio permitido."
+        : v.modo === "max"
+          ? `<strong>Precio máximo activo.</strong> A ${money(v.pc, 2)} se quiere comprar ${n(qd, 0)} y solo se ofrece ${n(qo, 0)}. Faltan ${n(brecha, 0)} unidades: el precio ya no puede repartir el producto y aparecen colas, racionamiento y reventa. Se vende menos que sin control (${n(qo, 0)} frente a ${n(Qe, 0)}).`
+          : `<strong>Precio mínimo activo.</strong> A ${money(v.pc, 2)} se ofrece ${n(qo, 0)} pero solo se compra ${n(qd, 0)}. Sobran ${n(-brecha, 0)} unidades sin vender.`;
+      AK.formulas(o.formulas, [
+        { t: "Cantidad demandada al precio fijado", e: `Qd = ${n(a)} − 2 × ${n(v.pc, 1)} = <span class="r">${n(qd, 1)}</span>` },
+        { t: "Cantidad ofrecida al precio fijado", e: `Qo = −20 + 3 × ${n(v.pc, 1)} = <span class="r">${n(qo, 1)}</span>` },
+        { t: "Brecha", e: `Qd − Qo = <span class="r">${n(brecha, 1)}</span>`, x: "Positiva: escasez. Negativa: excedente. Se vende la menor de las dos cantidades." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

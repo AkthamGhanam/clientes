@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economía interactiva — AKTHAM</title>
+<meta name="description" content="Tablas, gráficas y dashboards interactivos para estudiar economía, organizados por la ruta de consultor en economía y tecnología.">
+<meta name="theme-color" content="#0B0B0C">
+<link rel="icon" href="assets/img/favicon-32x32.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/aktham.css">
+<script src="assets/js/temario.js"></script>
+<script src="assets/js/core.js"></script>
+</head>
+<body>
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="ante">AKTHAM · Economía × Tecnología</span>
+      <h1>La economía,<br><em>en movimiento.</em></h1>
+      <p class="lead">Cada fórmula y cada gráfica de lo que estudio, con valores que cambias y que responden al instante. Ordenado por mi ruta de consultor: etapa, paso y tema.</p>
+      <div class="acciones">
+        <a class="btn primario" href="etapa-1/paso-1/index.html">Empezar por Micro y Macro</a>
+        <a class="btn fantasma" href="#ruta">Ver la ruta</a>
+      </div>
+      <div class="cifras" id="cifras"></div>
+    </div>
+    <div class="demo">
+      <span class="demo-tag">Pruébalo</span>
+      <div id="demo"></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="bloque" id="actual">
+    <div class="cab"><h2>Lo que estoy estudiando</h2><p>Etapa 1, Paso 1. Cada tema tiene sus herramientas: sliders, gráficas, tablas de valores y el cálculo paso a paso.</p></div>
+    <div class="destacado" id="destacado"></div>
+  </section>
+
+  <section class="bloque" id="ruta">
+    <div class="cab"><h2>La ruta completa</h2><p>24 meses en cinco etapas. Cada paso nuevo se suma aquí con sus propias herramientas.</p></div>
+    <div class="ruta" id="ruta-l"></div>
+  </section>
+
+  <section class="bloque" id="proximos">
+    <div class="cab"><h2>Próximos pasos</h2><p>Lo que viene después de Micro y Macro.</p></div>
+    <div class="pasos" id="pasos"></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  const { n, money, COL } = AK;
+  const E = TEMARIO.etapas, paso = E[0].pasos[0];
+  const nTemas = paso.partes.reduce((s, p) => s + p.temas.length, 0);
+  document.getElementById("cifras").innerHTML = `<div><b>${nTemas}</b><span>temas</span></div><div><b>40+</b><span>herramientas</span></div><div><b>${E.length}</b><span>etapas en la ruta</span></div>`;
+
+  /* Paso actual */
+  document.getElementById("destacado").innerHTML = `<div class="cab-d"><div><span class="ante" style="margin:0">Etapa 1 · Paso 1 · Disponible</span><h3>${AK.esc(paso.titulo)}</h3></div><a class="btn primario" href="${paso.dir}index.html">Abrir el paso →</a></div>
+    <div class="cols">${paso.partes.map((p) => `<div class="col"><h4>${AK.esc(p.nombre)}</h4><div class="lista-temas">${p.temas.map((t) => `<a href="${paso.dir}${t.slug}.html"><span class="n">${t.n}</span><b>${AK.esc(t.titulo)}</b><span class="fl">→</span></a>`).join("")}</div></div>`).join("")}</div>`;
+
+  /* Ruta */
+  document.getElementById("ruta-l").innerHTML = E.map((e) => `<div class="et${e.pasos.some((p) => p.estado === "activo") ? " activa" : ""}"><span class="m">${e.meses}</span><h3>${AK.esc(e.titulo)}</h3><p>${e.pasos.map((p) => AK.esc(p.titulo)).join(" · ")}</p></div>`).join("");
+
+  /* Próximos */
+  const prox = E.flatMap((e) => e.pasos.filter((p) => p.estado !== "activo").map((p) => ({ e, p }))).slice(0, 4);
+  document.getElementById("pasos").innerHTML = prox.map(({ e, p }) => `<div class="tarjeta"><span class="estado">Etapa ${e.n} · Paso ${p.n} · Próximamente</span><h3>${AK.esc(p.titulo)}</h3><p>${AK.esc(p.desc || "")}</p></div>`).join("");
+
+  /* Demo */
+  AK.tool("#demo", {
+    controls: [
+      { k: "dD", label: "Demanda", min: -40, max: 40, step: 1, value: 18 },
+      { k: "dS", label: "Oferta", min: -40, max: 40, step: 1, value: -10 }
+    ],
+    out: ["kpis", "grafico"],
+    update(v, o) {
+      const a = 100, b = 2, c = -20, d = 3, A = a + v.dD, C = c + v.dS;
+      const P0 = (a - c) / (b + d), P = (A - C) / (b + d), Q = A - b * P;
+      AK.kpis(o.kpis, [{ l: "Precio de equilibrio", v: money(P, 2), s: AK.signo(P / P0 - 1) + " vs. inicio", oro: true }, { l: "Cantidad", v: n(Q, 1), s: "unidades" }]);
+      const p = AK.plot(o.grafico, { x: [0, 150], y: [0, 70], xl: "Cantidad", yl: "Precio", h: 300 });
+      p.fn((q) => (a - q) / b, { c: COL.grafito, dash: true, to: a }).fn((q) => (q - c) / d, { c: COL.grafito, dash: true });
+      p.fn((q) => (A - q) / b, { c: COL.blanco, w: 2.4, to: A, label: "D" }).fn((q) => (q - C) / d, { c: COL.plata, w: 2.4, from: Math.max(0, C), label: "O" });
+      p.guide(Q, P, { lx: n(Q, 0), ly: money(P, 2) }).pt(Q, P).render();
+    }
+  });
+})();
+</script>
+</body>
+</html>

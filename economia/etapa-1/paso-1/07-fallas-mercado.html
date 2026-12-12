@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fallas de mercado — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="07-fallas-mercado">
+<main>
+  <div class="cabecera">
+    <span class="ante">07 · Microeconomía</span>
+    <h1>Cuando el mercado falla</h1>
+    <p class="lead">Los mercados suelen asignar bien los recursos, pero no siempre. Aquí ves quién gana con cada venta, quién paga de verdad un impuesto y qué pasa cuando hay costos que nadie cobra.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="impuesto" data-nombre="Excedentes e impuestos">
+    <h2>Excedentes, impuestos e incidencia</h2>
+    <div class="intro"><p>El <strong>excedente del consumidor</strong> es lo que pagaría como máximo menos lo que paga. El <strong>del productor</strong>, el precio menos el costo mínimo al que vendería. Un impuesto abre una brecha entre lo que paga el comprador y lo que recibe el vendedor; parte se va al fisco y parte se pierde.</p></div>
+    <div class="idea">No importa quién entrega el dinero al fisco: el impuesto recae sobre todo en el <strong>lado menos elástico</strong>, el que no puede escapar. Prueba el caso del tabaco.</div>
+    <div id="t-imp"></div>
+  </section>
+
+  <section class="herr" id="externalidad" data-nombre="Externalidades">
+    <h2>Externalidades: costos y beneficios que nadie cobra</h2>
+    <div class="intro"><p>La fábrica que contamina no paga el daño, así que el mercado produce demasiado. La vacuna protege también al vecino, así que el mercado produce muy poco. Un impuesto o subsidio igual al efecto externo (pigouviano) corrige la cantidad.</p></div>
+    <div id="t-ext"></div>
+  </section>
+
+  <section class="herr" id="limones" data-nombre="Información asimétrica">
+    <h2>Información asimétrica: el mercado de limones</h2>
+    <div class="intro"><p>George Akerlof (1970): el vendedor de autos usados sabe si el auto es bueno; el comprador no. El comprador ofrece el valor promedio. Si esa oferta no le alcanza al dueño de un auto bueno, no vende, y el mercado se llena de autos malos. Eso es <strong>selección adversa</strong>.</p></div>
+    <div id="t-lim"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-imp", {
+    controls: [
+      { k: "t", label: "Impuesto por unidad", min: 0, max: 30, step: 0.5, value: 8, unit: "$" },
+      { k: "b", label: "Sensibilidad de la demanda (b)", min: 0.2, max: 6, step: 0.1, value: 2, help: "Baja: demanda inelástica (tabaco, gasolina)." },
+      { k: "d", label: "Sensibilidad de la oferta (d)", min: 0.2, max: 6, step: 0.1, value: 3 },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Tabaco (demanda inelástica)", set: { t: 8, b: 0.4, d: 3 } },
+        { label: "Demanda elástica", set: { t: 8, b: 5, d: 1 } },
+        { label: "Sin impuesto", set: { t: 0 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const a = 100, c = -20, b = v.b, d = v.d;
+      const Pe = (a - c) / (b + d), Qe = a - b * Pe;
+      let Pc = (a - c + d * v.t) / (b + d), Qt = a - b * Pc, Pv = Pc - v.t;
+      if (Qt < 0) { Qt = 0; }
+      const D = (q) => (a - q) / b, S = (q) => (q - c) / d;
+      const EC = 0.5 * Qt * (a / b - Pc);
+      const supplyPts = []; for (let i = 20; i >= 0; i--) { const q = (Qt * i) / 20; supplyPts.push([q, Math.max(0, S(q))]); }
+      let EP = 0; for (let i = 0; i < 200; i++) { const q = (Qt * (i + 0.5)) / 200; EP += Math.max(0, Pv - Math.max(0, S(q))) * Qt / 200; }
+      const Rec = v.t * Qt, PE = 0.5 * (Qe - Qt) * v.t;
+      const cons = v.t ? (Pc - Pe) / v.t : d / (b + d);
+      AK.kpis(o.kpis, [
+        { l: "Paga el comprador", v: money(Pc, 2), s: `antes ${money(Pe, 2)}` },
+        { l: "Recibe el vendedor", v: money(Pv, 2), s: `antes ${money(Pe, 2)}` },
+        { l: "Carga del consumidor", v: pct(cons, 0), s: `productor ${pct(1 - cons, 0)}`, oro: true },
+        { l: "Recaudación", v: money(Rec) }, { l: "Pérdida de eficiencia", v: money(PE) }
+      ]);
+      const ymax = Math.min(a / b, 80) * 1.05;
+      const p = AK.plot(o.grafico, { x: [0, Math.max(a, Qe) * 0.95], y: [0, ymax], xl: "Cantidad", yl: "Precio",
+        leyenda: [{ area: true, c: COL.areaA, l: `Exc. consumidor ${money(EC)}` }, { area: true, c: COL.areaB, l: `Exc. productor ${money(EP)}` }, { area: true, c: "rgba(226,226,228,0.45)", l: `Recaudación ${money(Rec)}` }, { area: true, c: COL.areaOro, l: `Pérdida ${money(PE)}` }] });
+      p.poly([[0, Pc], [0, a / b], [Qt, Pc]], COL.areaA);
+      p.poly([[0, Pv], [Qt, Pv], ...supplyPts], COL.areaB);
+      if (v.t) { p.rect(0, Pv, Qt, Pc, "rgba(226,226,228,0.45)"); p.poly([[Qt, Pc], [Qe, Pe], [Qt, Pv]], COL.areaOro); }
+      p.fn(D, { c: COL.blanco, w: 2.4, to: a, label: "D" });
+      p.fn(S, { c: COL.plata, w: 2.4, from: Math.max(0, c), label: "O" });
+      if (v.t) p.fn((q) => S(q) + v.t, { c: COL.plata, dash: true, from: Math.max(0, c), label: "O + t" });
+      p.pt(Qe, Pe, { fill: COL.gris, r: 3.5 });
+      if (v.t) { p.guide(Qt, Pc, { lx: n(Qt, 1), ly: money(Pc, 2) }).guide(Qt, Pv, { lx: false, ly: money(Pv, 2), c: COL.plata }).pt(Qt, Pc).pt(Qt, Pv, { fill: COL.plata }); }
+      p.render();
+      AK.formulas(o.formulas, [
+        { t: "Precio del comprador", e: `Pc = (a − c + d·t) ÷ (b + d) = (100 + 20 + ${n(d, 1)}·${n(v.t, 1)}) ÷ ${n(b + d, 1)} = <span class="r">${money(Pc, 2)}</span>` },
+        { t: "Precio del vendedor", e: `Pv = Pc − t = <span class="r">${money(Pv, 2)}</span>` },
+        { t: "Incidencia", e: `parte del consumidor = d ÷ (b + d) = ${n(d, 1)} ÷ ${n(b + d, 1)} = <span class="r">${pct(d / (b + d), 0)}</span>`, x: "El lado con menor sensibilidad (menos elástico) carga con más." },
+        { t: "Pérdida de eficiencia", e: `½ × t × (Q* − Qt) = ½ × ${n(v.t, 1)} × ${n(Qe - Qt, 1)} = <span class="r">${money(PE)}</span>`, x: "Ventas que ya no ocurren: nadie gana ese excedente." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-ext", {
+    controls: [
+      { k: "tipo", type: "select", label: "Tipo", value: "neg", options: [["neg", "Negativa (contaminación)"], ["pos", "Positiva (vacuna, educación)"]] },
+      { k: "e", label: "Costo o beneficio externo por unidad", min: 0, max: 30, step: 0.5, value: 10, unit: "$" },
+      { k: "corr", type: "check", label: "Aplicar impuesto / subsidio pigouviano", value: false }
+    ],
+    out: ["kpis", "grafico", "nota"],
+    update(v, o) {
+      const a = 100, b = 2, c = -20, d = 3, neg = v.tipo === "neg";
+      const Pm = (a - c) / (b + d), Qm = a - b * Pm;
+      // social: neg → oferta social = S + e ; pos → demanda social = D + e
+      const Ps = neg ? (a - c + d * v.e) / (b + d) : (a + b * v.e - c) / (b + d);
+      const Qs = neg ? a - b * Ps : c + d * Ps;
+      const Pso = neg ? Ps : (Qs - c) / d; // precio que ve el productor
+      const DW = 0.5 * Math.abs(Qm - Qs) * v.e;
+      const Q = v.corr ? Qs : Qm;
+      AK.kpis(o.kpis, [
+        { l: "Cantidad de mercado", v: n(Qm, 1), s: neg ? "demasiado" : "muy poco" },
+        { l: "Cantidad socialmente óptima", v: n(Qs, 1), oro: true },
+        { l: "Pérdida para la sociedad", v: v.corr ? money(0) : money(DW), s: v.corr ? "corregida" : "sin corregir" },
+        { l: neg ? "Impuesto pigouviano" : "Subsidio pigouviano", v: money(v.e, 2), s: "por unidad" }
+      ]);
+      const D = (q) => (a - q) / b, S = (q) => (q - c) / d;
+      const p = AK.plot(o.grafico, { x: [0, 110], y: [0, 55], xl: "Cantidad", yl: "Precio / valor" });
+      if (!v.corr && v.e) {
+        if (neg) p.poly([[Qs, Ps], [Qm, S(Qm) + v.e], [Qm, Pm]], COL.areaOro);
+        else p.poly([[Qm, Pm], [Qs, D(Qs) + v.e], [Qs, S(Qs)]], COL.areaOro);
+      }
+      p.fn(D, { c: COL.blanco, w: 2.4, to: a, label: neg ? "D" : "Beneficio privado" });
+      p.fn(S, { c: COL.plata, w: 2.4, from: 0, label: neg ? "Costo privado" : "O" });
+      if (neg) p.fn((q) => S(q) + v.e, { c: COL.oro, w: 2, dash: true, label: "Costo social" });
+      else p.fn((q) => D(q) + v.e, { c: COL.oro, w: 2, dash: true, to: a + b * v.e, label: "Beneficio social" });
+      p.pt(Qm, Pm, { fill: v.corr ? COL.gris : COL.blanco, r: 4, label: "Mercado", lc: COL.platino, dy: neg ? 18 : -8 });
+      p.pt(Qs, neg ? Ps : D(Qs) + v.e, { label: "Óptimo social" });
+      p.vline(Q, { c: COL.grafito, dash: true });
+      p.render();
+      o.nota.innerHTML = neg
+        ? `El mercado ignora ${money(v.e)} de daño por unidad y produce ${n(Qm, 1)} en lugar de ${n(Qs, 1)}. El triángulo dorado es el daño neto de esas unidades de más. ${v.corr ? "Con el impuesto, el productor paga el costo social y la cantidad baja al óptimo." : "Activa el impuesto pigouviano para corregirlo."}`
+        : `Cada unidad beneficia a terceros en ${money(v.e)} que nadie paga, así que el mercado produce ${n(Qm, 1)} en lugar de ${n(Qs, 1)}. ${v.corr ? "Con el subsidio, la cantidad sube al óptimo." : "Activa el subsidio para corregirlo."}`;
+    }
+  });
+
+  AK.tool("#t-lim", {
+    controls: [
+      { k: "q", label: "Autos buenos en el mercado", min: 0, max: 100, step: 1, value: 50, unit: "%" },
+      { k: "vb", label: "Valor de un auto bueno (comprador)", min: 1000, max: 20000, step: 100, value: 10000, unit: "$" },
+      { k: "vm", label: "Valor de un auto malo (comprador)", min: 0, max: 15000, step: 100, value: 4000, unit: "$" },
+      { k: "rb", label: "Mínimo que acepta el dueño de uno bueno", min: 0, max: 20000, step: 100, value: 8000, unit: "$" },
+      { k: "gar", type: "check", label: "Hay garantía, reseñas o historial (Carfax)", value: false, help: "Una señal creíble permite separar los autos buenos de los malos." }
+    ],
+    out: ["kpis", "nota"],
+    update(v, o) {
+      const oferta = (v.q / 100) * v.vb + (1 - v.q / 100) * v.vm;
+      const salen = !v.gar && oferta < v.rb;
+      AK.kpis(o.kpis, [
+        { l: "Oferta del comprador", v: money(v.gar ? v.vb : oferta), s: v.gar ? "paga por lo que ve" : "valor esperado", oro: true },
+        { l: "Autos buenos", v: salen ? "Salen del mercado" : "Se venden" },
+        { l: "Precio final", v: money(salen ? v.vm : v.gar ? v.vb : oferta), s: salen ? "solo quedan malos" : "" }
+      ]);
+      o.nota.innerHTML = v.gar
+        ? `Con una señal creíble, el auto bueno se vende a ${money(v.vb)} y el malo a ${money(v.vm)}. Por eso vendes con casos, testimonios y diagnósticos gratis: son tus señales contra la selección adversa.`
+        : salen
+          ? `El comprador ofrece ${money(oferta)} (el promedio). Al dueño de un auto bueno no le alcanza (pide ${money(v.rb)}), así que no vende. Al quedar solo autos malos, la oferta baja a ${money(v.vm)}. El mercado se llena de «limones».`
+          : `La oferta promedio (${money(oferta)}) todavía alcanza para que los dueños de autos buenos vendan. Baja la proporción de buenos y mira cuándo se rompe.`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIB y ciclo — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="08-pib-ciclo">
+<main>
+  <div class="cabecera">
+    <span class="ante">08 · Macroeconomía</span>
+    <h1>PIB y ciclo económico</h1>
+    <p class="lead">El PIB es el termómetro de la economía. Para un consultor importa por una razón: te dice si la caída de ventas de tu cliente es culpa del mercado o de la empresa.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="gasto" data-nombre="PIB por el gasto">
+    <h2>PIB = C + I + G + (X − M)</h2>
+    <div class="intro"><p>Valor de mercado de todos los bienes y servicios <strong>finales</strong> producidos dentro de un país en un período. Solo finales, para no contar dos veces: la harina ya está en el precio del pan. Las cifras son en miles de millones.</p></div>
+    <div id="t-pib"></div>
+  </section>
+
+  <section class="herr" id="real" data-nombre="Nominal y real">
+    <h2>PIB nominal y PIB real</h2>
+    <div class="intro"><p>El nominal usa precios de cada año; el real usa precios de un año base. Si el nominal sube 10 % y los precios 8 %, la economía creció cerca de 2 %. Siempre mira el real.</p></div>
+    <div id="t-real"></div>
+  </section>
+
+  <section class="herr" id="ciclo" data-nombre="Ciclo y sectores">
+    <h2>El ciclo económico y la sensibilidad de cada sector</h2>
+    <div class="intro"><p>La economía crece a largo plazo, pero con expansiones y recesiones. Regla práctica: recesión son dos trimestres seguidos de caída del PIB real (las zonas sombreadas). Los sectores cíclicos se mueven mucho más que el PIB; los defensivos casi no.</p></div>
+    <div id="t-ciclo"></div>
+  </section>
+
+  <section class="herr" id="mercado-empresa" data-nombre="¿Mercado o empresa?">
+    <h2>La pregunta que te distingue: ¿mercado o empresa?</h2>
+    <div class="intro"><p>Si las ventas de tu cliente cayeron 10 % y las del sector 12 %, en realidad ganó participación. Si el sector creció 5 %, el problema está adentro.</p></div>
+    <div id="t-me"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-pib", {
+    controls: [
+      { k: "C", label: "C · consumo de los hogares", min: 0, max: 1000, step: 5, value: 600 },
+      { k: "I", label: "I · inversión de empresas", min: 0, max: 500, step: 5, value: 180 },
+      { k: "G", label: "G · gasto del gobierno", min: 0, max: 500, step: 5, value: 170 },
+      { k: "X", label: "X · exportaciones", min: 0, max: 500, step: 5, value: 220 },
+      { k: "M", label: "M · importaciones", min: 0, max: 500, step: 5, value: 240 },
+      { k: "pob", label: "Población (millones)", min: 1, max: 300, step: 1, value: 28 }
+    ],
+    out: ["kpis", "barras:grafico", "formulas"],
+    update(v, o) {
+      const pib = v.C + v.I + v.G + v.X - v.M, xn = v.X - v.M;
+      AK.kpis(o.kpis, [
+        { l: "PIB", v: n(pib), s: "miles de millones", oro: true },
+        { l: "PIB per cápita", v: money(pib * 1e9 / (v.pob * 1e6)), s: "aproxima el nivel de vida promedio" },
+        { l: "Exportaciones netas", v: n(xn), s: xn >= 0 ? "superávit comercial" : "déficit comercial" }
+      ]);
+      AK.barras(o.barras, [
+        { l: "Consumo (C)", v: v.C, t: `${n(v.C)} · ${pct(v.C / pib, 0)}` },
+        { l: "Inversión (I)", v: v.I, t: `${n(v.I)} · ${pct(v.I / pib, 0)}` },
+        { l: "Gobierno (G)", v: v.G, t: `${n(v.G)} · ${pct(v.G / pib, 0)}` },
+        { l: "Exportaciones netas", v: xn, t: `${n(xn)} · ${pct(xn / pib, 0)}`, c: xn < 0 ? COL.gris : COL.platino },
+        { l: "PIB", v: pib, t: n(pib), c: COL.oro }
+      ], { lw: 160, vw: 110 });
+      AK.formulas(o.formulas, [
+        { t: "PIB por el gasto", e: `${n(v.C)} + ${n(v.I)} + ${n(v.G)} + (${n(v.X)} − ${n(v.M)}) = <span class="r">${n(pib)}</span>` },
+        { t: "Per cápita", e: `PIB ÷ población = ${n(pib)} mil millones ÷ ${n(v.pob)} millones = <span class="r">${money(pib * 1e9 / (v.pob * 1e6))}</span>`, x: "No dice cómo se reparte." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-real", {
+    controls: [
+      { k: "g", label: "Crecimiento nominal anual", min: -20, max: 150, step: 1, value: 10, unit: "%" },
+      { k: "pi", label: "Inflación anual (deflactor)", min: -5, max: 150, step: 1, value: 8, unit: "%" },
+      { k: "años", label: "Años", min: 2, max: 15, step: 1, value: 8 }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const r = (1 + v.g / 100) / (1 + v.pi / 100) - 1;
+      const N = (t) => 100 * (1 + v.g / 100) ** t, R = (t) => 100 * (1 + r) ** t;
+      AK.kpis(o.kpis, [
+        { l: "Crecimiento real", v: AK.signo(r), s: `aprox. ${n(v.g - v.pi)} % (restando)`, oro: true },
+        { l: `Nominal en ${v.años} años`, v: n(N(v.años), 0), s: "índice, base 100" },
+        { l: `Real en ${v.años} años`, v: n(R(v.años), 0), s: "índice, base 100" }
+      ]);
+      const ymax = Math.max(N(v.años), R(v.años), 110) * 1.1, ymin = Math.min(R(v.años), N(v.años), 100) * 0.9;
+      const p = AK.plot(o.grafico, { x: [0, v.años], y: [Math.max(0, ymin), ymax], xl: "Años", yl: "Índice (año 0 = 100)", h: 300, xticks: 1, fy: (y) => n(y, 0) });
+      p.fn(N, { c: COL.plata, w: 2, label: "Nominal" }).fn(R, { c: COL.oro, w: 2.4, label: "Real" }).render();
+      AK.formulas(o.formulas, [
+        { t: "Crecimiento real", e: `(1 + ${n(v.g)} %) ÷ (1 + ${n(v.pi)} %) − 1 = <span class="r">${AK.signo(r, 2)}</span>`, x: "Restar porcentajes solo funciona con inflación baja. Con inflación alta es muy impreciso." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-ciclo", {
+    controls: [
+      { k: "tend", label: "Crecimiento de tendencia (anual)", min: 0, max: 6, step: 0.1, value: 2.5, unit: "%" },
+      { k: "amp", label: "Intensidad del ciclo", min: 0, max: 6, step: 0.1, value: 3 },
+      { k: "dur", label: "Duración de un ciclo (trimestres)", min: 8, max: 40, step: 1, value: 20 },
+      { k: "g", label: "Crecimiento del PIB real este año", min: -10, max: 10, step: 0.5, value: -3, unit: "%" }
+    ],
+    out: ["grafico", "kpis", "tabla"],
+    update(v, o) {
+      const T = 48, ser = [];
+      for (let t = 0; t <= T; t++) ser.push(100 * Math.pow(1 + v.tend / 100, t / 4) * (1 + (v.amp / 100) * Math.sin((2 * Math.PI * t) / v.dur)));
+      const neg = ser.map((y, i) => i > 0 && y < ser[i - 1]);
+      const rec = neg.map((x, i) => x && (neg[i - 1] || neg[i + 1]));
+      const p = AK.plot(o.grafico, { x: [0, T], y: [Math.min(...ser) * 0.97, Math.max(...ser) * 1.02], xl: "Trimestres", yl: "PIB real (índice)", h: 280, fy: (y) => n(y, 0) });
+      rec.forEach((r, i) => { if (r) p.rect(i - 1, Math.min(...ser) * 0.97, i, Math.max(...ser) * 1.02, COL.areaOroSuave); });
+      p.fn((t) => 100 * Math.pow(1 + v.tend / 100, t / 4), { c: COL.grafito, dash: true, label: "tendencia" });
+      p.path(ser.map((y, i) => [i, y]), { c: COL.blanco, w: 2.2 }).render();
+      const sect = [["Muy cíclicos", "Autos, construcción, viajes, lujo, publicidad", 2.5], ["Intermedios", "Ropa, restaurantes, tecnología para empresas", 1.2], ["Defensivos", "Alimentos básicos, salud, farmacia, servicios públicos", 0.3]];
+      AK.kpis(o.kpis, sect.map(([s, , e]) => ({ l: s, v: AK.signo((v.g * e) / 100), s: `elasticidad ≈ ${n(e, 1)}`, oro: s === "Muy cíclicos" })));
+      AK.tabla(o.tabla, ["Sensibilidad", "Sectores", "Elasticidad ingreso aprox.", `Ventas si el PIB ${v.g >= 0 ? "crece" : "cae"} ${n(Math.abs(v.g), 1)} %`], sect.map(([s, d, e]) => [s, { v: d, cls: "txt" }, n(e, 1), AK.signo((v.g * e) / 100)]));
+    }
+  });
+
+  AK.tool("#t-me", {
+    controls: [
+      { k: "c", label: "Cambio de ventas del cliente (real)", min: -50, max: 50, step: 0.5, value: -10, unit: "%" },
+      { k: "s", label: "Cambio del sector (real)", min: -50, max: 50, step: 0.5, value: -12, unit: "%" },
+      { k: "part", label: "Participación de mercado inicial", min: 0.1, max: 80, step: 0.1, value: 5, unit: "%" }
+    ],
+    out: ["kpis", "barras:grafico", "nota"],
+    update(v, o) {
+      const p1 = v.part * (1 + v.c / 100) / (1 + v.s / 100);
+      const rel = (1 + v.c / 100) / (1 + v.s / 100) - 1;
+      AK.kpis(o.kpis, [
+        { l: "Desempeño relativo", v: AK.signo(rel), s: "frente al sector", oro: true },
+        { l: "Participación", v: `${n(v.part, 1)} % → ${n(p1, 2)} %`, s: p1 >= v.part ? "ganó cuota" : "perdió cuota" },
+        { l: "Parte explicada por el mercado", v: v.c < 0 && v.s < 0 ? pct(Math.min(1, v.s / v.c), 0) : "—", s: "si ambos caen" }
+      ]);
+      AK.barras(o.barras, [{ l: "Cliente", v: v.c, t: AK.signo(v.c / 100) }, { l: "Sector", v: v.s, t: AK.signo(v.s / 100) }, { l: "Diferencia", v: rel * 100, t: AK.signo(rel), c: COL.oro }], { lw: 100 });
+      o.nota.innerHTML = rel >= 0 ? `<strong>El problema es del entorno.</strong> El cliente lo hace mejor que su sector: no culpes al vendedor nuevo; actúa sobre la demanda (crédito, mezcla de productos).`
+        : `<strong>Hay un problema interno.</strong> El cliente queda ${pct(-rel)} por debajo del sector. Revisa conversión, precio, atención y competencia directa.`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

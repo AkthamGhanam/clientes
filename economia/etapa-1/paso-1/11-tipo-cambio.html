@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipo de cambio — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="11-tipo-cambio">
+<main>
+  <div class="cabecera">
+    <span class="ante">11 · Macroeconomía</span>
+    <h1>Tipo de cambio</h1>
+    <p class="lead">El precio de una moneda expresado en otra. En una economía que importa casi todo, es el costo más importante que el dueño no controla.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="reposicion" data-nombre="Importadora y reposición">
+    <h2>La importadora y el costo de reposición</h2>
+    <div class="intro"><p>«Compré a 400 y vendo a 600, gano 200» usa el costo histórico. Pero el dinero de la venta tiene que alcanzar para <strong>reponer</strong> la mercancía al nuevo tipo de cambio. Si no, el negocio se descapitaliza: vende todo, cree que ganó y no le alcanza para volver a llenar los estantes. Cifras ilustrativas.</p></div>
+    <div id="t-imp"></div>
+  </section>
+
+  <section class="herr" id="descalce" data-nombre="Descalce de monedas">
+    <h2>El riesgo más peligroso: el descalce de monedas</h2>
+    <div class="intro"><p>Ingresos en una moneda y deudas en otra. Una depreciación fuerte puede quebrar una empresa rentable de un día para otro. La primera regla es la cobertura natural: que lo que entra y lo que sale estén en la misma moneda.</p></div>
+    <div id="t-des"></div>
+  </section>
+
+  <section class="herr" id="bigmac" data-nombre="Índice Big Mac">
+    <h2>Paridad del poder de compra: el índice Big Mac</h2>
+    <div class="intro"><p>A largo plazo, una misma canasta debería costar lo mismo en distintos países al convertirla a una moneda común. The Economist lo aproxima desde 1986 con el precio de una hamburguesa. Es una aproximación, no una regla exacta.</p></div>
+    <div id="t-bm"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+  const bs = (x, d = 0) => (isFinite(x) ? n(x, d) + " Bs" : "—");
+
+  AK.tool("#t-imp", {
+    controls: [
+      { k: "c", label: "Costo del producto", min: 1, max: 100, step: 0.5, value: 10, unit: "$" },
+      { k: "p0", label: "Precio de venta actual", min: 10, max: 5000, step: 10, value: 600, unit: "Bs" },
+      { k: "tc0", label: "Tipo de cambio antes", min: 1, max: 500, step: 1, value: 40, unit: "Bs/$" },
+      { k: "tc1", label: "Tipo de cambio ahora", min: 1, max: 500, step: 1, value: 52, unit: "Bs/$" },
+      { k: "q", label: "Unidades al mes", min: 10, max: 10000, step: 10, value: 1000 },
+      { k: "E", label: "Elasticidad de la demanda (valor absoluto)", min: 0, max: 3, step: 0.05, value: 0.5 },
+      { k: "p1", label: "Precio que decides cobrar", min: 10, max: 5000, step: 10, value: 780, unit: "Bs" },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Caso de la guía", set: { c: 10, p0: 600, tc0: 40, tc1: 52, q: 1000, E: 0.5, p1: 780 } },
+        { label: "Congelar precio", set: { p1: 600 } },
+        { label: "Pregunta 17", set: { c: 8, p0: 600, tc0: 50, tc1: 60, q: 1000, E: 0.5, p1: 720 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "nota", "formulas"],
+    update(v, o) {
+      const dep = v.tc1 / v.tc0 - 1, pierde = 1 - v.tc0 / v.tc1;
+      const m0usd = v.p0 / v.tc0 - v.c;                  // margen original en $
+      const prep = (v.p0 / v.tc0) * v.tc1;               // precio por reposición (mismo precio en $)
+      const qAt = (P) => Math.max(0, v.q * (1 - v.E * (P / v.p0 - 1)));
+      const mTot = (P) => qAt(P) * (P / v.tc1 - v.c);
+      const mCong = mTot(v.p0), mElegido = mTot(v.p1), mRep = mTot(prep);
+      AK.kpis(o.kpis, [
+        { l: "Depreciación", v: AK.signo(dep), s: `el bolívar pierde ${pct(pierde)}` },
+        { l: "Precio por reposición", v: bs(prep), s: `mantiene ${money(m0usd, 2)} por unidad` },
+        { l: "Margen con precio congelado", v: money(mCong), s: `${money(v.p0 / v.tc1 - v.c, 2)} por unidad` },
+        { l: `Margen cobrando ${bs(v.p1)}`, v: money(mElegido), s: `${n(qAt(v.p1))} u · ${money(v.p1 / v.tc1 - v.c, 2)} c/u`, oro: true }
+      ]);
+      const Pmax = Math.max(prep * 1.6, v.p0 * 1.6);
+      const ys = []; for (let P = v.p0 * 0.6; P <= Pmax; P += Pmax / 200) ys.push(mTot(P));
+      const p = AK.plot(o.grafico, { x: [v.p0 * 0.6, Pmax], y: [Math.min(0, ...ys) * 1.1, Math.max(...ys, v.q * m0usd) * 1.15], xl: "Precio de venta (Bs)", yl: "Margen total al mes ($)", h: 300, fy: (y) => money(y) });
+      p.hline(v.q * m0usd, { c: COL.grafito, dash: true, label: "margen antes de la depreciación", lc: COL.gris });
+      p.hline(0, { c: COL.grafito });
+      p.fn(mTot, { c: COL.blanco, w: 2.4, n: 200 });
+      p.pt(v.p0, mCong, { fill: COL.gris, r: 4, label: "congelado", lc: COL.gris });
+      p.pt(prep, mRep, { fill: COL.platino, r: 4, label: "reposición", lc: COL.platino, dy: 18 });
+      p.guide(v.p1, mElegido, { lx: bs(v.p1), ly: money(mElegido) }).pt(v.p1, mElegido).render();
+      o.nota.innerHTML = `Con el precio congelado en ${bs(v.p0)}, lo que cobra solo recupera ${money(v.p0 / v.tc1, 2)} y reponer cuesta ${money(v.c, 2)}: le quedan ${money(v.p0 / v.tc1 - v.c, 2)} por unidad en lugar de ${money(m0usd, 2)}. ` +
+        (v.E > 0 ? `Aun perdiendo ventas por la elasticidad (${n(v.E, 2)}), cobrar ${bs(v.p1)} deja ${money(mElegido)} al mes, ${mElegido > mCong ? "más" : "menos"} que congelando (${money(mCong)}).` : "");
+      AK.formulas(o.formulas, [
+        { t: "Costo de reposición en Bs", e: `${money(v.c, 2)} × ${n(v.tc1)} = <span class="r">${bs(v.c * v.tc1)}</span>` },
+        { t: "Margen real con precio congelado", e: `(${n(v.p0)} − ${n(v.c * v.tc1)}) ÷ ${n(v.tc1)} = <span class="r">${money(v.p0 / v.tc1 - v.c, 2)}</span> por unidad` },
+        { t: "Precio por reposición", e: `precio en $ × tipo de cambio de hoy = ${money(v.p0 / v.tc0, 2)} × ${n(v.tc1)} = <span class="r">${bs(prep)}</span>` },
+        { t: "Volumen con tu precio", e: `${n(v.q)} × (1 − ${n(v.E, 2)} × ${AK.signo(v.p1 / v.p0 - 1)}) = <span class="r">${n(qAt(v.p1))}</span> u`, x: "Aproximación lineal con la elasticidad." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-des", {
+    controls: [
+      { k: "ing", label: "Ingresos mensuales", min: 1000, max: 1000000, step: 1000, value: 200000, unit: "Bs" },
+      { k: "deuda", label: "Cuota mensual de deuda en dólares", min: 0, max: 20000, step: 50, value: 1500, unit: "$" },
+      { k: "tc0", label: "Tipo de cambio hoy", min: 1, max: 500, step: 1, value: 40, unit: "Bs/$" },
+      { k: "dep", label: "Depreciación", min: 0, max: 200, step: 1, value: 50, unit: "%" }
+    ],
+    out: ["kpis", "barras:grafico", "nota"],
+    update(v, o) {
+      const tc1 = v.tc0 * (1 + v.dep / 100), c0 = v.deuda * v.tc0, c1 = v.deuda * tc1;
+      AK.kpis(o.kpis, [
+        { l: "Cuota hoy", v: bs(c0), s: pct(c0 / v.ing) + " de los ingresos" },
+        { l: "Cuota tras la depreciación", v: bs(c1), s: pct(c1 / v.ing) + " de los ingresos", oro: true }
+      ]);
+      AK.barras(o.barras, [{ l: "Antes", v: c0 / v.ing * 100, t: pct(c0 / v.ing) }, { l: "Después", v: c1 / v.ing * 100, t: pct(c1 / v.ing), c: c1 > v.ing ? COL.oro : COL.platino }], { max: Math.max(100, c1 / v.ing * 100), lw: 90 });
+      o.nota.innerHTML = c1 > v.ing ? "<strong>Insolvente:</strong> la cuota supera todos sus ingresos, aunque el negocio vendiera lo mismo. Ese es el descalce." : c1 / v.ing > 0.3 ? "La deuda se come una parte peligrosa de los ingresos. Si no puede cobrar en dólares, conviene reestructurar a moneda local o cubrirse." : "Por ahora lo aguanta, pero la exposición crece con cada depreciación.";
+    }
+  });
+
+  AK.tool("#t-bm", {
+    controls: [
+      { k: "pl", label: "Precio del Big Mac en moneda local", min: 1, max: 2000, step: 1, value: 260 },
+      { k: "pus", label: "Precio en EE. UU.", min: 1, max: 10, step: 0.01, value: 5.69, unit: "$" },
+      { k: "tc", label: "Tipo de cambio de mercado", min: 1, max: 500, step: 0.5, value: 40, unit: "local/$" }
+    ],
+    out: ["kpis", "formulas"],
+    update(v, o) {
+      const ppa = v.pl / v.pus, enUsd = v.pl / v.tc, desv = ppa / v.tc - 1;
+      AK.kpis(o.kpis, [
+        { l: "Precio local en dólares", v: money(enUsd, 2) }, { l: "Tipo de cambio PPA", v: n(ppa, 2), s: "el que igualaría los precios" },
+        { l: "La moneda local está", v: desv > 0 ? "Sobrevaluada" : "Subvaluada", s: AK.signo(desv), oro: true }
+      ]);
+      AK.formulas(o.formulas, [
+        { t: "Tipo de cambio implícito", e: `${n(v.pl)} ÷ ${n(v.pus, 2)} = <span class="r">${n(ppa, 2)}</span>` },
+        { t: "Desviación", e: `${n(ppa, 2)} ÷ ${n(v.tc, 2)} − 1 = <span class="r">${AK.signo(desv)}</span>`, x: "Positiva: la hamburguesa es más cara en dólares que en EE. UU. (sobrevaluada). Los servicios locales e impuestos explican parte de la diferencia." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

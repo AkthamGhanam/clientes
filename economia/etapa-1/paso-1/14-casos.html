@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casos resueltos — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="14-casos">
+<main>
+  <div class="cabecera">
+    <span class="ante">14 · Análisis y resolución</span>
+    <h1>Casos resueltos, ahora con tus números</h1>
+    <p class="lead">Los cuatro casos de la guía como simuladores. Cambia los supuestos y mira si la recomendación aguanta. Ese es el «¿cuánto?» del método: decir qué supuesto es el más sensible.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="cafeteria" data-nombre="Caso 1 · Cafetería">
+    <span class="ante">Caso 1 · Micro · Precios</span>
+    <h2>¿Debe la cafetería subir el precio 20 %?</h2>
+    <div class="intro"><p>Vende 2.500 cafés al mes a $3, con costo variable de $1 y fijos de $4.000. La dueña quiere cobrar $3,60 y teme perder clientes.</p></div>
+    <div id="t-caf"></div>
+  </section>
+
+  <section class="herr" id="importadora" data-nombre="Caso 2 · Importadora">
+    <span class="ante">Caso 2 · Macro · Tipo de cambio</span>
+    <h2>La importadora y la devaluación del 30 %</h2>
+    <div class="intro"><p>Este caso tiene su simulador completo en el tema de tipo de cambio: <a href="11-tipo-cambio.html#reposicion">abrir la importadora</a>. Recomendación de la guía: ajustar a 780 Bs, fijar precios en dólares a la tasa del día, rotar inventario y cobrar al contado.</p></div>
+  </section>
+
+  <section class="herr" id="local" data-nombre="Caso 3 · Segundo local">
+    <span class="ante">Caso 3 · Micro y macro · Inversión</span>
+    <h2>¿Abrir un segundo local con un préstamo al 18 %?</h2>
+    <div class="intro"><p>Inversión de $30.000 con préstamo al 18 % anual. Beneficio adicional esperado de $400 al mes. El dueño le dedicaría 20 horas a la semana. Simplificado a propósito: ignora impuestos, depreciación y la forma de pago del préstamo.</p></div>
+    <div id="t-loc"></div>
+  </section>
+
+  <section class="herr" id="tienda" data-nombre="Caso 4 · Tienda">
+    <span class="ante">Caso 4 · Diagnóstico integral</span>
+    <h2>Las ventas de la tienda de electrodomésticos cayeron 15 %</h2>
+    <div class="intro"><p>Se resuelve con el árbol de ventas: <a href="13-metodo.html#arbol">abrir el árbol</a> y pulsar «Caso 4». Visitas −22 % y conversión −4 % dan unidades −25 %, con el sector −20 %: la mayor parte de la caída es del entorno (crédito caro), no del vendedor nuevo.</p></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-caf", {
+    controls: [
+      { k: "q", label: "Cafés al mes hoy", min: 100, max: 10000, step: 50, value: 2500 },
+      { k: "p", label: "Precio actual", min: 0.5, max: 10, step: 0.05, value: 3, unit: "$" },
+      { k: "cv", label: "Costo variable", min: 0, max: 5, step: 0.05, value: 1, unit: "$" },
+      { k: "cf", label: "Costos fijos al mes", min: 0, max: 20000, step: 100, value: 4000, unit: "$" },
+      { k: "pn", label: "Precio nuevo", min: 0.5, max: 10, step: 0.05, value: 3.6, unit: "$" },
+      { k: "caida", label: "Caída de ventas que esperas", min: 0, max: 60, step: 0.5, value: 12, unit: "%" }
+    ],
+    out: ["kpis", "grafico", "formulas", "nota"],
+    update(v, o) {
+      const qn = v.q * (1 - v.caida / 100), mc = v.p - v.cv, mcn = v.pn - v.cv;
+      const B0 = mc * v.q - v.cf, B1 = mcn * qn - v.cf;
+      const tol = 1 - mc / mcn;
+      const E = ((qn - v.q) / ((qn + v.q) / 2)) / ((v.pn - v.p) / ((v.pn + v.p) / 2));
+      AK.kpis(o.kpis, [
+        { l: "Pérdida tolerable", v: mcn > 0 ? pct(tol) : "—", s: `${n(v.q * tol)} cafés` },
+        { l: "Ingreso", v: money(v.pn * qn), s: AK.signo((v.pn * qn) / (v.p * v.q) - 1) },
+        { l: "Margen total", v: money(mcn * qn), s: AK.signo((mcn * qn) / (mc * v.q) - 1) },
+        { l: "Beneficio", v: money(B1), s: `antes ${money(B0)} · ${B0 ? AK.signo(B1 / B0 - 1, 0) : ""}`, oro: true },
+        { l: "Nuevo equilibrio", v: n(Math.ceil(v.cf / mcn)) + " cafés", s: `antes ${n(Math.ceil(v.cf / mc))}` }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 60], y: [Math.min(-v.cf, B0) * 1.1, Math.max(B0, mcn * v.q - v.cf) * 1.15], xl: "Caída de ventas (%)", yl: "Beneficio mensual", h: 280, fy: (y) => money(y), xlab: (x) => n(x) + " %" });
+      p.hline(B0, { c: COL.grafito, dash: true, label: "beneficio con el precio actual", lc: COL.gris });
+      p.hline(0, { c: COL.grafito });
+      p.fn((c) => mcn * v.q * (1 - c / 100) - v.cf, { c: COL.blanco, w: 2.4, label: `con ${money(v.pn, 2)}`, labelAt: [50, mcn * v.q * 0.5 - v.cf] });
+      if (tol > 0) p.pt(tol * 100, B0, { fill: COL.platino, r: 4, label: "pérdida tolerable", lc: COL.platino, dy: -10 });
+      p.guide(v.caida, B1, { lx: n(v.caida, 1) + " %", ly: money(B1) }).pt(v.caida, B1).render();
+      AK.formulas(o.formulas, [
+        { t: "Volumen tolerable", e: `ΔP ÷ (MC + ΔP) = ${n(v.pn - v.p, 2)} ÷ (${n(mc, 2)} + ${n(v.pn - v.p, 2)}) = <span class="r">${pct(tol)}</span>` },
+        { t: "Beneficio", e: `${n(qn)} × ${money(mcn, 2)} − ${money(v.cf)} = <span class="r">${money(B1)}</span>` },
+        { t: "Elasticidad implícita (punto medio)", e: `≈ <span class="r">${n(E, 2)}</span>` }
+      ]);
+      o.nota.innerHTML = B1 >= B0
+        ? `<strong>Recomendación:</strong> «Suba a ${money(v.pn, 2)}. Aun perdiendo ${pct(tol, 0)} de los clientes ganaría lo mismo, y con una caída de ${n(v.caida, 1)} % su beneficio ${B0 > 0 ? "sube " + pct(B1 / B0 - 1, 0) : "mejora"}. Mida las ventas diarias cuatro semanas.» El beneficio sube mucho más que el precio porque los fijos no cambian: apalancamiento operativo.`
+        : `<strong>Con esta caída no conviene:</strong> supera la pérdida tolerable (${pct(tol)}). Opciones: subir menos, o ofrecer un tamaño pequeño al precio viejo para retener a los más sensibles.`;
+    }
+  });
+
+  AK.tool("#t-loc", {
+    controls: [
+      { k: "inv", label: "Inversión", min: 1000, max: 200000, step: 1000, value: 30000, unit: "$" },
+      { k: "tasa", label: "Tasa del préstamo (anual)", min: 0, max: 60, step: 0.5, value: 18, unit: "%" },
+      { k: "ben", label: "Beneficio adicional esperado al mes", min: 0, max: 5000, step: 25, value: 400, unit: "$" },
+      { k: "h", label: "Horas por semana del dueño", min: 0, max: 60, step: 1, value: 20 },
+      { k: "vh", label: "Valor de una hora del dueño en el primer local", min: 0, max: 50, step: 0.5, value: 0, unit: "$", help: "Lo que el primer local deja de ganar por su ausencia. Empieza en 0 como la guía." }
+    ],
+    out: ["kpis", "grafico", "formulas", "nota"],
+    update(v, o) {
+      const costoT = v.h * 4.33 * v.vh, neto = v.ben - costoT;
+      const ret = (neto * 12) / v.inv, interes = (v.inv * v.tasa) / 100 / 12;
+      AK.kpis(o.kpis, [
+        { l: "Retorno anual", v: pct(ret), s: costoT ? `después de ${money(costoT)}/mes del tiempo del dueño` : "beneficio × 12 ÷ inversión", oro: true },
+        { l: "Costo del dinero", v: pct(v.tasa / 100), s: `${money(interes)} al mes de intereses` },
+        { l: "Crea valor", v: ret > v.tasa / 100 ? "Sí" : "No", s: `necesita más de ${money(interes + costoT)} al mes` }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 1500], y: [-10, 60], xl: "Beneficio adicional al mes ($)", yl: "Retorno anual (%)", h: 260, fy: (y) => n(y) + " %" });
+      p.hline(v.tasa, { c: COL.oro, w: 1.5, dash: true, label: `costo del dinero ${n(v.tasa, 1)} %` });
+      p.fn((b) => ((b - costoT) * 12 / v.inv) * 100, { c: COL.blanco, w: 2.4 });
+      [200, 600].forEach((b) => p.pt(b, ((b - costoT) * 12 / v.inv) * 100, { fill: COL.gris, r: 3.5, label: money(b), lc: COL.gris }));
+      p.guide(v.ben, ret * 100, { lx: money(v.ben), ly: pct(ret) }).pt(v.ben, ret * 100).render();
+      AK.formulas(o.formulas, [
+        { t: "Retorno", e: `(${money(v.ben)} − ${money(costoT)}) × 12 ÷ ${money(v.inv)} = <span class="r">${pct(ret)}</span>` },
+        { t: "Intereses mensuales", e: `${money(v.inv)} × ${n(v.tasa, 1)} % ÷ 12 = <span class="r">${money(interes)}</span>` }
+      ]);
+      o.nota.innerHTML = ret > v.tasa / 100
+        ? `Rinde ${pct(ret)} y el dinero cuesta ${pct(v.tasa / 100)}: crea valor. Antes de firmar, valida la demanda con datos reales.`
+        : `«Así como está, no: rinde ${pct(ret)} y el dinero le cuesta ${pct(v.tasa / 100)}. Pruebe la demanda dos meses con un punto pequeño o pedidos a domicilio. Si supera ${money(interes + costoT + 150)} al mes con datos reales, lo vemos de nuevo.»`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

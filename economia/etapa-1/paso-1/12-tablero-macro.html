@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero macro — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="12-tablero-macro">
+<main>
+  <div class="cabecera">
+    <span class="ante">12 · Macroeconomía</span>
+    <h1>Tu tablero macro</h1>
+    <p class="lead">Seis indicadores que revisas cada mes, conectados a las ventas de un cliente. Micro te dice qué controla el dueño; macro, qué no controla. El buen consejo separa las dos cosas y actúa sobre la primera.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="tablero" data-nombre="Dashboard del cliente">
+    <h2>Dashboard: el mes de tu cliente frente al entorno</h2>
+    <div class="intro"><p>Carga los datos del mes. El tablero responde las preguntas de la guía: ¿cuánto creció de verdad?, ¿su precio cubre la reposición?, ¿cuánto le cuesta el dinero?, ¿la caída es del mercado o suya?</p></div>
+    <div id="t-tab"></div>
+  </section>
+
+  <section class="herr" id="desempleo" data-nombre="Desempleo">
+    <h2>Empleo: tres tipos de desempleo</h2>
+    <div class="intro"><p><strong>Friccional:</strong> el tiempo normal de buscar trabajo. <strong>Estructural:</strong> las habilidades no coinciden con lo que piden las empresas. <strong>Cíclico:</strong> el que sube en las recesiones. Un mercado laboral apretado sube salarios y rotación; uno flojo baja el consumo.</p></div>
+    <div id="t-des"></div>
+  </section>
+
+  <section class="herr" id="fiscal" data-nombre="Política fiscal">
+    <h2>Política fiscal: déficit, deuda y emisión</h2>
+    <div class="intro"><p>Si el gobierno gasta más de lo que recauda tiene déficit. Si lo financia con emisión del banco central, el resultado es inflación (tema 09).</p></div>
+    <div id="t-fis"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-tab", {
+    controls: [
+      { type: "group", label: "Cliente" },
+      { k: "v0", label: "Ventas del mismo mes del año pasado", min: 0, max: 5000000, step: 10000, value: 800000, unit: "Bs" },
+      { k: "v1", label: "Ventas de este mes", min: 0, max: 5000000, step: 10000, value: 1100000, unit: "Bs" },
+      { k: "pr", label: "Precio promedio actual", min: 1, max: 10000, step: 1, value: 720, unit: "Bs" },
+      { k: "cr", label: "Costo de reponer una unidad", min: 0.1, max: 200, step: 0.1, value: 12, unit: "$" },
+      { k: "dias", label: "Días promedio de cobro", min: 0, max: 120, step: 1, value: 45 },
+      { k: "cs", label: "Crecimiento real de las ventas del sector (anual)", min: -40, max: 40, step: 0.5, value: -5, unit: "%" },
+      { type: "group", label: "Indicadores del mes" },
+      { k: "pi", label: "1 · Inflación interanual", min: 0, max: 300, step: 0.5, value: 45, unit: "%" },
+      { k: "pim", label: "   Inflación mensual", min: 0, max: 30, step: 0.1, value: 3.2, unit: "%" },
+      { k: "tc", label: "2 · Tipo de cambio de hoy", min: 1, max: 500, step: 0.5, value: 55, unit: "Bs/$" },
+      { k: "ti", label: "3 · Tasa de préstamos (anual)", min: 0, max: 150, step: 0.5, value: 35, unit: "%" },
+      { k: "pib", label: "4 · Actividad económica (anual)", min: -20, max: 15, step: 0.5, value: -1.5, unit: "%" },
+      { k: "sal", label: "5 · Salarios nominales (anual)", min: 0, max: 300, step: 1, value: 30, unit: "%" },
+      { k: "conf", label: "6 · Confianza del consumidor (0–100)", min: 0, max: 100, step: 1, value: 42 }
+    ],
+    out: ["kpis", "grafico", "tabla", "nota"],
+    update(v, o) {
+      const g = v.v1 / v.v0 - 1, real = (1 + g) / (1 + v.pi / 100) - 1;
+      const prUsd = v.pr / v.tc, mRep = prUsd - v.cr, cubre = mRep > 0;
+      const tr = (1 + v.ti / 100) / (1 + v.pi / 100) - 1;
+      const relSector = (1 + real) / (1 + v.cs / 100) - 1;
+      const salReal = (1 + v.sal / 100) / (1 + v.pi / 100) - 1;
+      const perdCobro = 1 - 1 / Math.pow(1 + v.pim / 100, v.dias / 30);
+      const precioRep = v.cr * v.tc * (prUsd / Math.max(v.cr, 1e-9) > 1 ? prUsd / v.cr : 1.3);
+      AK.kpis(o.kpis, [
+        { l: "Crecimiento nominal", v: AK.signo(g), s: "lo que ve el dueño" },
+        { l: "Crecimiento real", v: AK.signo(real), s: "descontada la inflación", oro: true },
+        { l: "Frente al sector", v: AK.signo(relSector), s: relSector >= 0 ? "gana participación" : "pierde participación" },
+        { l: "Precio en dólares", v: money(prUsd, 2), s: `reponer cuesta ${money(v.cr, 2)}` },
+        { l: "Margen a reposición", v: money(mRep, 2), s: cubre ? `${pct(mRep / prUsd, 0)} del precio` : "no cubre la reposición", oro: !cubre },
+        { l: "Tasa real del crédito", v: AK.signo(tr), s: tr < 0 ? "deber sale barato" : "el dinero es caro" },
+        { l: "Salario real", v: AK.signo(salReal), s: salReal < 0 ? "sus clientes compran menos" : "más poder de compra" },
+        { l: "Pérdida por días de cobro", v: pct(perdCobro), s: `de cada factura a ${v.dias} días` }
+      ]);
+      // proyección 12 meses de ventas nominales vs reales si crecen como la inflación o no
+      const meses = 12, gm = Math.pow(1 + g, 1 / 12) - 1;
+      const p = AK.plot(o.grafico, { x: [0, meses], y: [0, v.v1 * Math.pow(1 + Math.max(gm, v.pim / 100), meses) * 1.1], xl: "Meses desde hoy", yl: "Ventas (Bs)", h: 260, xticks: 1, fy: (y) => n(y / 1000) + " k",
+        leyenda: [{ c: COL.plata, l: "Nominal al ritmo actual" }, { c: COL.oro, l: "En bolívares de hoy (real)" }] });
+      p.fn((t) => v.v1 * Math.pow(1 + gm, t), { c: COL.plata, w: 2 });
+      p.fn((t) => v.v1 * Math.pow(1 + gm, t) / Math.pow(1 + v.pim / 100, t), { c: COL.oro, w: 2.4 });
+      p.render();
+      const fila = (ind, val, preg, resp) => [ind, val, { v: preg, cls: "txt" }, { v: resp, cls: "txt" }];
+      AK.tabla(o.tabla, ["Indicador", "Valor", "La pregunta", "La respuesta para este cliente"], [
+        fila("Inflación", `${n(v.pi, 1)} % anual · ${n(v.pim, 1)} % mes`, "¿Cuánto creció de verdad?", `${AK.signo(real)} real, no ${AK.signo(g)}.`),
+        fila("Tipo de cambio", n(v.tc, 1) + " Bs/$", "¿Su precio cubre la reposición?", cubre ? `Sí, deja ${money(mRep, 2)} por unidad.` : `No: le faltan ${money(-mRep, 2)} por unidad. Precio mínimo ${n(v.cr * v.tc)} Bs.`),
+        fila("Tasa de interés", n(v.ti, 1) + " %", "¿Cuánto le cuesta el dinero?", `Real ${AK.signo(tr)}. ${tr > 0.05 ? "Financiar inventario sale caro: rotarlo rápido." : "Endeudarse a tasa fija en moneda local puede convenir."}`),
+        fila("Actividad", AK.signo(v.pib / 100), "¿El sector crece o se contrae?", `Sector ${AK.signo(v.cs / 100)}; cliente ${AK.signo(relSector)} frente a él.`),
+        fila("Salarios", AK.signo(v.sal / 100), "¿Más o menos poder de compra?", `Salario real ${AK.signo(salReal)}. ${salReal < 0 ? "Esperar consumo más débil y presión por ajustes." : ""}`),
+        fila("Confianza", n(v.conf), "¿Qué esperan los consumidores?", v.conf < 50 ? "Pesimismo: se posponen compras grandes." : "Optimismo: buen momento para lanzar.")
+      ]);
+      const alertas = [];
+      if (real < 0) alertas.push("las ventas caen en términos reales");
+      if (!cubre) alertas.push("el precio no cubre el costo de reposición");
+      if (relSector < 0) alertas.push("pierde participación frente al sector");
+      if (perdCobro > 0.03) alertas.push(`los ${v.dias} días de cobro se comen ${pct(perdCobro)} de cada venta`);
+      o.nota.innerHTML = alertas.length ? `<strong>Alertas:</strong> ${alertas.join("; ")}.` : "<strong>Sin alertas.</strong> El cliente crece en términos reales, cubre la reposición y gana participación.";
+    }
+  });
+
+  AK.tool("#t-des", {
+    controls: [
+      { k: "pa", label: "Población activa (miles)", min: 100, max: 30000, step: 100, value: 14000 },
+      { k: "fr", label: "Desempleados friccionales (miles)", min: 0, max: 3000, step: 10, value: 420 },
+      { k: "es", label: "Desempleados estructurales (miles)", min: 0, max: 3000, step: 10, value: 350 },
+      { k: "ci", label: "Desempleados cíclicos (miles)", min: 0, max: 3000, step: 10, value: 500 }
+    ],
+    out: ["kpis", "barras:grafico", "formulas"],
+    update(v, o) {
+      const d = v.fr + v.es + v.ci, u = d / v.pa, un = (v.fr + v.es) / v.pa;
+      AK.kpis(o.kpis, [
+        { l: "Tasa de desempleo", v: pct(u), oro: true }, { l: "Tasa natural", v: pct(un), s: "friccional + estructural" },
+        { l: "Ocupados", v: n(v.pa - d), s: "miles" }
+      ]);
+      AK.barras(o.barras, [{ l: "Friccional", v: v.fr, t: pct(v.fr / v.pa) }, { l: "Estructural", v: v.es, t: pct(v.es / v.pa) }, { l: "Cíclico", v: v.ci, t: pct(v.ci / v.pa), c: COL.oro }], { lw: 110 });
+      AK.formulas(o.formulas, [
+        { t: "Tasa de desempleo", e: `desempleados ÷ población activa = ${n(d)} ÷ ${n(v.pa)} = <span class="r">${pct(u)}</span>` },
+        { t: "Desempleo cíclico", e: `${pct(u)} − ${pct(un)} = <span class="r">${pct(u - un)}</span>`, x: "Es la parte que desaparece cuando la economía se recupera." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-fis", {
+    controls: [
+      { k: "g", label: "Gasto del gobierno", min: 0, max: 500, step: 1, value: 180 },
+      { k: "t", label: "Recaudación", min: 0, max: 500, step: 1, value: 140 },
+      { k: "f", label: "Parte del déficit financiada con emisión", min: 0, max: 100, step: 5, value: 60, unit: "%" },
+      { k: "m", label: "Base monetaria actual", min: 10, max: 1000, step: 10, value: 120 }
+    ],
+    out: ["kpis", "formulas"],
+    update(v, o) {
+      const def = v.g - v.t, em = Math.max(0, def) * v.f / 100, gm = em / v.m;
+      AK.kpis(o.kpis, [
+        { l: def >= 0 ? "Déficit" : "Superávit", v: n(Math.abs(def)), s: pct(Math.abs(def) / v.g) + " del gasto" },
+        { l: "Emisión", v: n(em), s: "dinero nuevo" },
+        { l: "Crecimiento del dinero", v: AK.signo(gm), s: "presión inflacionaria (tema 09)", oro: true }
+      ]);
+      AK.formulas(o.formulas, [
+        { t: "Déficit", e: `gasto − recaudación = ${n(v.g)} − ${n(v.t)} = <span class="r">${n(def)}</span>` },
+        { t: "Aumento del dinero", e: `${n(em)} ÷ ${n(v.m)} = <span class="r">${AK.signo(gm)}</span>`, x: "Llévalo a M × V = P × Y: si la producción no crece igual, suben los precios." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

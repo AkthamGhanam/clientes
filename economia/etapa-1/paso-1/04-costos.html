@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Costos — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="04-costos">
+<main>
+  <div class="cabecera">
+    <span class="ante">04 · Microeconomía</span>
+    <h1>Costos: lo que de verdad cuesta</h1>
+    <p class="lead">Un dueño suele saber cuánto gasta, pero no cómo se comportan sus costos cuando vende más o menos. Esa diferencia decide precios, descuentos y crecimiento.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="curvas" data-nombre="Curvas de costo">
+    <h2>Curvas de costo y tabla de valores</h2>
+    <div class="intro">
+      <p>El costo total es <strong>CT = CF + CV</strong>. Aquí el costo variable sigue la forma típica CV = a·Q − b·Q² + c·Q³: primero cada unidad cuesta menos (especialización) y luego más (rendimientos decrecientes).</p>
+    </div>
+    <div class="idea"><strong>Por qué el CMg corta al CTMe en su mínimo.</strong> Como tu promedio de notas: si la siguiente nota es más baja que el promedio, el promedio baja; si es más alta, sube.</div>
+    <div id="t-cur"></div>
+  </section>
+
+  <section class="herr" id="escala" data-nombre="Escala y software">
+    <h2>Costos fijos, escala y el caso del software</h2>
+    <div class="intro"><p>Cuando casi todo el costo es fijo (Spotify, un SaaS, un curso en línea), el costo medio cae sin parar al crecer y el costo de servir a un cliente más es casi cero. Los precios se fijan por valor percibido, no por costo.</p></div>
+    <div id="t-esc"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, COL } = AK;
+
+  AK.tool("#t-cur", {
+    controls: [
+      { k: "CF", label: "Costo fijo (CF)", min: 0, max: 400, step: 5, value: 100, unit: "$", help: "Alquiler, sueldos administrativos, software." },
+      { k: "a", label: "a · costo base por unidad", min: 5, max: 40, step: 0.5, value: 20 },
+      { k: "b", label: "b · ahorro por especialización", min: 0, max: 3, step: 0.05, value: 1.5 },
+      { k: "c", label: "c · rendimientos decrecientes", min: 0.02, max: 0.2, step: 0.005, value: 0.06 },
+      { k: "q", label: "Cantidad a analizar", min: 1, max: 30, step: 1, value: 15 }
+    ],
+    out: ["kpis", "grafico", "formulas", "tabla"],
+    update(v, o) {
+      const CV = (q) => v.a * q - v.b * q * q + v.c * q ** 3;
+      const CT = (q) => v.CF + CV(q);
+      const CMg = (q) => v.a - 2 * v.b * q + 3 * v.c * q * q;
+      let qmin = 1, best = 1e12;
+      for (let q = 0.5; q <= 40; q += 0.01) { const m = CT(q) / q; if (m < best) { best = m; qmin = q; } }
+      const qv = v.b / (2 * v.c), cvmeMin = v.a - v.b * qv + v.c * qv * qv;
+      const q = v.q;
+      AK.kpis(o.kpis, [
+        { l: "Costo total", v: money(CT(q)), s: `CF ${money(v.CF)} + CV ${money(CV(q))}` },
+        { l: "Costo medio (CTMe)", v: money(CT(q) / q, 2), s: "CT ÷ Q" },
+        { l: "Costo marginal (CMg)", v: money(CMg(q), 2), s: "lo que cuesta una más", oro: true },
+        { l: "Escala eficiente", v: n(qmin, 1) + " u", s: `CTMe mínimo ${money(best, 2)}` }
+      ]);
+      const ymax = Math.max(60, Math.min(CMg(30), 120));
+      const p = AK.plot(o.grafico, { x: [0, 30], y: [0, ymax], xl: "Cantidad (Q)", yl: "$ por unidad",
+        leyenda: [{ c: COL.oro, l: "CMg" }, { c: COL.blanco, l: "CTMe" }, { c: COL.plata, l: "CVMe" }, { c: COL.grafito, l: "CFMe", dash: true }] });
+      p.fn((x) => v.CF / x, { c: COL.grafito, dash: true, from: 0.5, label: "CFMe", lc: COL.gris, labelAt: [28, v.CF / 28] });
+      p.fn((x) => CV(x) / x, { c: COL.plata, w: 2, from: 0.3, label: "CVMe", labelAt: [29, CV(29) / 29] });
+      p.fn((x) => CT(x) / x, { c: COL.blanco, w: 2.4, from: 0.5, label: "CTMe", labelAt: [29, CT(29) / 29] });
+      p.fn(CMg, { c: COL.oro, w: 2.4, label: "CMg" });
+      p.pt(qmin, best, { fill: COL.blanco, r: 4, label: "mín. CTMe", lc: COL.platino, dy: 18, dx: 6 });
+      p.pt(qv, cvmeMin, { fill: COL.plata, r: 3.5 });
+      p.vline(q, { c: COL.grafito, dash: true, label: "Q = " + q });
+      p.pt(q, CMg(q), { r: 4 }).render();
+      AK.formulas(o.formulas, [
+        { t: "Costo total", e: `CT(${q}) = ${n(v.CF)} + ${n(v.a, 1)}·${q} − ${n(v.b, 2)}·${q}² + ${n(v.c, 3)}·${q}³ = <span class="r">${money(CT(q), 1)}</span>` },
+        { t: "Costo medio", e: `CTMe = ${n(CT(q), 1)} ÷ ${q} = <span class="r">${money(CT(q) / q, 2)}</span>` },
+        { t: "Costo marginal", e: `CMg = ΔCT ÷ ΔQ ≈ ${n(v.a, 1)} − 2·${n(v.b, 2)}·${q} + 3·${n(v.c, 3)}·${q}² = <span class="r">${money(CMg(q), 2)}</span>`, x: "Es la pendiente del costo total. Decide pedidos extra y la cantidad óptima." },
+        { t: "Lectura", e: CMg(q) < CT(q) / q ? "CMg < CTMe → el costo medio todavía baja" : "CMg > CTMe → el costo medio ya sube", x: "Cuando el CMg está por debajo del promedio lo arrastra hacia abajo; cuando lo supera, lo empuja hacia arriba." }
+      ]);
+      const rows = [];
+      for (let i = 0; i <= 30; i++) {
+        rows.push([i, money(v.CF, 0), money(CV(i), 1), money(CT(i), 1), i ? money(v.CF / i, 2) : "—", i ? money(CV(i) / i, 2) : "—", i ? money(CT(i) / i, 2) : "—", i ? money(CT(i) - CT(i - 1), 2) : "—"]);
+      }
+      AK.tabla(o.tabla, ["Q", "CF", "CV", "CT", "CFMe", "CVMe", "CTMe", "CMg (ΔCT)"], rows, { hl: q, maxH: 330 });
+    }
+  });
+
+  AK.tool("#t-esc", {
+    controls: [
+      { k: "CF", label: "Costo fijo mensual", min: 0, max: 50000, step: 500, value: 10000, unit: "$" },
+      { k: "cv", label: "Costo variable por cliente", min: 0, max: 50, step: 0.5, value: 2, unit: "$" },
+      { k: "q", label: "Clientes", min: 10, max: 10000, step: 10, value: 1000 },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Software (CV casi 0)", set: { CF: 20000, cv: 0.5, q: 2000 } },
+        { label: "Restaurante (CV alto)", set: { CF: 4000, cv: 12, q: 800 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const cme = (q) => v.CF / q + v.cv;
+      AK.kpis(o.kpis, [
+        { l: "Costo medio por cliente", v: money(cme(v.q), 2), oro: true },
+        { l: "Costo de un cliente más", v: money(v.cv, 2), s: "costo marginal" },
+        { l: "Si duplicas clientes", v: money(cme(2 * v.q), 2), s: AK.signo(cme(2 * v.q) / cme(v.q) - 1) + " de costo medio" }
+      ]);
+      const qx = Math.max(v.q * 2.2, 100);
+      const p = AK.plot(o.grafico, { x: [0, qx], y: [0, Math.max(cme(qx * 0.05), v.cv * 1.5, 1)], xl: "Clientes", yl: "$ por cliente", h: 300 });
+      p.hline(v.cv, { c: COL.plata, dash: true, label: "costo marginal" });
+      p.fn(cme, { c: COL.blanco, w: 2.4, from: qx * 0.02, label: "Costo medio", labelAt: [qx * 0.95, cme(qx * 0.95)], dy: -8, anchor: "end", dx: 0 });
+      p.guide(v.q, cme(v.q), { lx: n(v.q), ly: money(cme(v.q), 2) }).pt(v.q, cme(v.q)).render();
+      AK.formulas(o.formulas, [
+        { t: "Costo medio", e: `CTMe = CF ÷ Q + CV = ${n(v.CF)} ÷ ${n(v.q)} + ${n(v.cv, 2)} = <span class="r">${money(cme(v.q), 2)}</span>`, x: "Al crecer, el fijo se reparte entre más clientes: economías de escala. Si el producto no se diferencia, la competencia puede llevar el precio hacia el costo marginal." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

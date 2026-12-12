@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasas de interés — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="10-tasas-interes">
+<main>
+  <div class="cabecera">
+    <span class="ante">10 · Macroeconomía</span>
+    <h1>Tasas de interés</h1>
+    <p class="lead">La tasa de interés es el precio del dinero en el tiempo. Mueve el crédito, el consumo, la inversión, el tipo de cambio y el valor de cualquier empresa.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="fisher" data-nombre="Tasa real (Fisher)">
+    <h2>Tasa nominal y tasa real: la ecuación de Fisher</h2>
+    <div class="intro"><p>Con tasa real negativa al deudor le conviene endeudarse a tasa fija y al ahorrista no guardar moneda local. Por eso con inflación alta los bancos prestan poco y a plazos cortos.</p></div>
+    <div id="t-fis"></div>
+  </section>
+
+  <section class="herr" id="vp" data-nombre="Valor presente">
+    <h2>Valor presente: un peso futuro vale menos que uno hoy</h2>
+    <div class="intro"><p>Hoy podrías invertir ese peso. Cuanto más alta la tasa y más lejano el flujo, menos vale hoy. El descuento es compuesto, no simple.</p></div>
+    <div id="t-vp"></div>
+  </section>
+
+  <section class="herr" id="startup" data-nombre="Tasas y valor de empresas">
+    <h2>Por qué subir las tasas golpea más a las startups</h2>
+    <div class="intro"><p>Una empresa madura gana dinero hoy; una startup promete ganancias lejanas. Con la misma suma de flujos, sube la tasa y mira cuánto valor pierde cada una. Eso explica 2022, cuando la Reserva Federal subió su tasa de casi 0 % a 4,25–4,50 %.</p></div>
+    <div id="t-st"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-fis", {
+    controls: [
+      { k: "i", label: "Tasa nominal anual", min: 0, max: 100, step: 0.5, value: 12, unit: "%" },
+      { k: "pi", label: "Inflación anual", min: 0, max: 150, step: 0.5, value: 8, unit: "%" },
+      { type: "buttons", label: "Cargar", items: [{ label: "Depósito 12 % / inflación 8 %", set: { i: 12, pi: 8 } }, { label: "Pregunta 16: préstamo 15 % / 25 %", set: { i: 15, pi: 25 } }] }
+    ],
+    out: ["kpis", "grafico", "formulas", "nota"],
+    update(v, o) {
+      const r = (1 + v.i / 100) / (1 + v.pi / 100) - 1;
+      AK.kpis(o.kpis, [
+        { l: "Tasa real exacta", v: AK.signo(r, 2), oro: true }, { l: "Aproximación", v: n(v.i - v.pi, 1) + " %", s: "nominal − inflación" },
+        { l: "Quién gana", v: r >= 0 ? "Ahorrista" : "Deudor" }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 150], y: [-60, 100], xl: "Inflación (%)", yl: "Tasa real (%)", h: 260, fy: (y) => n(y) + " %" });
+      p.hline(0, { c: COL.grafito });
+      p.fn((pi) => ((1 + v.i / 100) / (1 + pi / 100) - 1) * 100, { c: COL.blanco, w: 2.2, label: `nominal ${n(v.i)} %`, labelAt: [100, ((1 + v.i / 100) / 2 - 1) * 100] });
+      p.guide(v.pi, r * 100, { lx: n(v.pi, 1) + " %", ly: n(r * 100, 1) + " %" }).pt(v.pi, r * 100).render();
+      AK.formulas(o.formulas, [
+        { t: "Exacta", e: `(1 + ${n(v.i, 1)} %) ÷ (1 + ${n(v.pi, 1)} %) − 1 = <span class="r">${AK.signo(r, 2)}</span>` },
+        { t: "Aproximada", e: `${n(v.i, 1)} − ${n(v.pi, 1)} = ${n(v.i - v.pi, 1)} %`, x: "Sirve con inflación baja; con inflación alta se aleja mucho." }
+      ]);
+      o.nota.innerHTML = r >= 0 ? `El ahorro en esta moneda crece ${pct(r, 2)} al año en poder de compra.` : `El deudor devuelve dinero que vale ${pct(-r, 1)} menos al año. Conviene deber a tasa fija si se invierte en algo que conserve valor; ahorrar en esta moneda destruye valor.`;
+    }
+  });
+
+  AK.tool("#t-vp", {
+    controls: [
+      { k: "F", label: "Flujo futuro", min: 100, max: 100000, step: 100, value: 1000, unit: "$" },
+      { k: "r1", label: "Tasa A", min: 0, max: 40, step: 0.5, value: 3, unit: "%" },
+      { k: "r2", label: "Tasa B", min: 0, max: 40, step: 0.5, value: 8, unit: "%" },
+      { k: "t", label: "Años hasta recibirlo", min: 1, max: 30, step: 1, value: 10 },
+      { type: "buttons", label: "Cargar", items: [{ label: "Tabla de la guía", set: { F: 1000, r1: 3, r2: 8, t: 10 } }, { label: "Pregunta 18", set: { F: 10000, r1: 10, r2: 20, t: 5 } }] }
+    ],
+    out: ["kpis", "grafico", "formulas", "tabla"],
+    update(v, o) {
+      const VP = (r, t) => v.F / Math.pow(1 + r / 100, t);
+      const a = VP(v.r1, v.t), b = VP(v.r2, v.t);
+      AK.kpis(o.kpis, [
+        { l: `VP al ${n(v.r1, 1)} %`, v: money(a) }, { l: `VP al ${n(v.r2, 1)} %`, v: money(b), oro: true },
+        { l: "Caída al pasar de A a B", v: AK.signo(b / a - 1) }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 30], y: [0, v.F * 1.05], xl: "Años", yl: "Valor hoy", h: 280, fy: (y) => money(y), leyenda: [{ c: COL.plata, l: `Tasa ${n(v.r1, 1)} %` }, { c: COL.oro, l: `Tasa ${n(v.r2, 1)} %` }] });
+      p.fn((t) => VP(v.r1, t), { c: COL.plata, w: 2 }).fn((t) => VP(v.r2, t), { c: COL.oro, w: 2.4 });
+      p.vline(v.t, { c: COL.grafito, dash: true }).pt(v.t, a, { fill: COL.plata, r: 4 }).pt(v.t, b, { r: 4 }).render();
+      AK.formulas(o.formulas, [
+        { t: "Valor presente", e: `VP = F ÷ (1 + r)ⁿ = ${n(v.F)} ÷ ${n(1 + v.r2 / 100, 3)}^${v.t} = ${n(v.F)} ÷ ${n(Math.pow(1 + v.r2 / 100, v.t), 4)} = <span class="r">${money(b)}</span>` },
+        { t: "Error frecuente (interés simple)", e: `${n(v.F)} ÷ (1 + ${n(v.r2 / 100, 3)} × ${v.t}) = ${money(v.F / (1 + v.r2 / 100 * v.t))}`, x: "Da un valor más alto y equivocado." }
+      ]);
+      const rows = [1, 2, 3, 5, 10, 15, 20, 30].map((t) => [t + (t === 1 ? " año" : " años"), money(VP(v.r1, t)), money(VP(v.r2, t)), AK.signo(VP(v.r2, t) / VP(v.r1, t) - 1)]);
+      AK.tabla(o.tabla, [`${money(v.F)} que recibirás en…`, `Valor hoy al ${n(v.r1, 1)} %`, `Valor hoy al ${n(v.r2, 1)} %`, "Caída"], rows, { hl: (i, r) => r[0].startsWith(v.t + " ") });
+    }
+  });
+
+  AK.tool("#t-st", {
+    controls: [
+      { k: "r0", label: "Tasa antes", min: 0, max: 30, step: 0.5, value: 4, unit: "%" },
+      { k: "r1", label: "Tasa después", min: 0, max: 30, step: 0.5, value: 9, unit: "%" }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const madura = Array.from({ length: 10 }, () => 100);         // 100 al año por 10 años
+      const startup = [0, 0, 0, 0, 0, 0, 0, 250, 350, 400];          // misma suma: 1.000
+      const val = (f, r) => f.reduce((s, x, i) => s + x / Math.pow(1 + r / 100, i + 1), 0);
+      const m0 = val(madura, v.r0), m1 = val(madura, v.r1), s0 = val(startup, v.r0), s1 = val(startup, v.r1);
+      AK.kpis(o.kpis, [
+        { l: "Empresa madura", v: money(m1), s: `antes ${money(m0)} · ${AK.signo(m1 / m0 - 1)}` },
+        { l: "Startup", v: money(s1), s: `antes ${money(s0)} · ${AK.signo(s1 / s0 - 1)}`, oro: true }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 11], y: [0, 420], xl: "Año", yl: "Flujo de caja", h: 260, xticks: 1 });
+      madura.forEach((x, i) => p.bar(i + 1 - 0.18, 0.34, x, COL.plata));
+      startup.forEach((x, i) => p.bar(i + 1 + 0.18, 0.34, x, COL.oro));
+      p.render();
+      o.grafico.insertAdjacentHTML("beforeend", AK.leyenda([{ area: true, c: COL.plata, l: "Madura: 100 al año" }, { area: true, c: COL.oro, l: "Startup: todo al final" }]));
+      AK.formulas(o.formulas, [
+        { t: "Valor = suma de flujos descontados", e: `Σ flujoₜ ÷ (1 + r)ᵗ`, x: "Las dos suman $1.000 de flujos. La startup pierde más porque su dinero llega tarde: es la base del VAN de la etapa 2." }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

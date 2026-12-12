@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuánto producir — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="05-cuanto-producir">
+<main>
+  <div class="cabecera">
+    <span class="ante">05 · Microeconomía</span>
+    <h1>Cuánto producir y cuándo cerrar</h1>
+    <p class="lead">Sigue produciendo mientras la siguiente unidad deje más de lo que cuesta. En competencia, el ingreso marginal es el precio: produce hasta que <strong>P = CMg</strong>.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="empresa" data-nombre="Empresa competitiva">
+    <h2>La empresa competitiva frente al precio</h2>
+    <div class="intro"><p>Mueve el precio de mercado. La empresa elige la cantidad donde el precio corta al costo marginal. El rectángulo muestra el beneficio (o la pérdida): (P − CTMe) × Q.</p></div>
+    <div class="idea"><strong>Regla de cierre.</strong> Corto plazo: opera si P ≥ CVMe (cubre lo que cuesta producir y aporta a los fijos). Largo plazo: sigue en el negocio si P ≥ CTMe.</div>
+    <div id="t-emp"></div>
+  </section>
+
+  <section class="herr" id="camisetas" data-nombre="Tabla editable">
+    <h2>Tu propia tabla: el taller de camisetas</h2>
+    <div class="intro"><p>Edita el costo total de cada cantidad (o el precio) y la tabla calcula el costo marginal, el beneficio y la cantidad óptima. Viene cargada con el ejemplo de la guía.</p></div>
+    <div id="t-cam"></div>
+  </section>
+
+  <section class="herr" id="pedido" data-nombre="Pedido especial">
+    <h2>¿Acepto este pedido con descuento?</h2>
+    <div class="intro"><p>Acéptalo si el precio supera el costo marginal, hay capacidad ociosa y no canibaliza tus ventas normales. Los fijos se pagan igual con o sin el pedido.</p></div>
+    <div id="t-ped"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, COL } = AK;
+
+  AK.tool("#t-emp", {
+    controls: [
+      { k: "P", label: "Precio de mercado", min: 5, max: 60, step: 0.5, value: 30, unit: "$" },
+      { type: "group", label: "Costos (mismo modelo del tema 04)" },
+      { k: "CF", label: "Costo fijo", min: 0, max: 400, step: 5, value: 100, unit: "$" },
+      { k: "a", label: "a", min: 5, max: 40, step: 0.5, value: 20 },
+      { k: "b", label: "b", min: 0, max: 3, step: 0.05, value: 1.5 },
+      { k: "c", label: "c", min: 0.02, max: 0.2, step: 0.005, value: 0.06 }
+    ],
+    out: ["kpis", "grafico", "nota", "formulas"],
+    update(v, o) {
+      const CV = (q) => v.a * q - v.b * q * q + v.c * q ** 3, CT = (q) => v.CF + CV(q);
+      const CMg = (q) => v.a - 2 * v.b * q + 3 * v.c * q * q;
+      const qv = v.b / (2 * v.c), pCierre = v.a - v.b * qv + v.c * qv * qv;
+      let qmin = 1, pEq = 1e12; for (let q = 0.5; q <= 40; q += 0.01) { const m = CT(q) / q; if (m < pEq) { pEq = m; qmin = q; } }
+      const disc = 4 * v.b * v.b - 12 * v.c * (v.a - v.P);
+      let q = disc >= 0 ? (2 * v.b + Math.sqrt(disc)) / (6 * v.c) : 0;
+      const abre = v.P >= pCierre;
+      if (!abre) q = 0;
+      const ben = v.P * q - CT(q), cme = q ? CT(q) / q : NaN;
+      AK.kpis(o.kpis, [
+        { l: "Cantidad óptima", v: abre ? n(q, 1) : "0", s: abre ? "donde P = CMg" : "cierra temporalmente", oro: true },
+        { l: "Beneficio", v: money(ben), s: abre ? `vs cerrar: ${money(-v.CF)}` : "pierde solo los fijos" },
+        { l: "Precio de cierre", v: money(pCierre, 2), s: "mínimo del CVMe" },
+        { l: "Precio de equilibrio", v: money(pEq, 2), s: "mínimo del CTMe (beneficio 0)" }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 30], y: [0, 70], xl: "Cantidad (Q)", yl: "$ por unidad",
+        leyenda: [{ c: COL.oro, l: "CMg" }, { c: COL.blanco, l: "CTMe" }, { c: COL.plata, l: "CVMe" }, { area: true, c: ben >= 0 ? COL.areaOro : COL.areaB, l: ben >= 0 ? "Beneficio" : "Pérdida" }] });
+      if (abre && q > 0) p.rect(0, Math.min(v.P, cme), q, Math.max(v.P, cme), ben >= 0 ? COL.areaOro : COL.areaB);
+      p.fn((x) => CV(x) / x, { c: COL.plata, w: 2, from: 0.3, label: "CVMe", labelAt: [29, CV(29) / 29] });
+      p.fn((x) => CT(x) / x, { c: COL.blanco, w: 2.4, from: 1, label: "CTMe", labelAt: [29, CT(29) / 29] });
+      p.fn(CMg, { c: COL.oro, w: 2.4, label: "CMg" });
+      p.hline(v.P, { c: COL.platino, w: 1.5, label: "P = IMg = " + money(v.P, 2) });
+      p.hline(pCierre, { c: COL.grafito, dash: true, to: 9, label: "cierre", lc: COL.gris });
+      if (abre) p.guide(q, v.P, { lx: n(q, 1), ly: false }).pt(q, v.P);
+      p.render();
+      o.nota.innerHTML = !abre
+        ? `<strong>Cerrar temporalmente.</strong> El precio (${money(v.P, 2)}) no cubre ni el costo variable medio mínimo (${money(pCierre, 2)}). Produciendo perdería más que los ${money(v.CF)} de fijos.`
+        : ben >= 0
+          ? `<strong>Gana dinero.</strong> El precio supera el costo medio (${money(cme, 2)}): cada unidad deja ${money(v.P - cme, 2)} después de todos los costos. En el largo plazo esas ganancias atraen competidores y empujan el precio hacia ${money(pEq, 2)}.`
+          : `<strong>Pierde, pero le conviene seguir abierto.</strong> Pierde ${money(-ben)} produciendo y perdería ${money(v.CF)} cerrando. El precio cubre el costo variable y aporta algo a los fijos. Es el hotel de playa en temporada baja. A largo plazo, si el precio no supera ${money(pEq, 2)}, debe cambiar el modelo o salir.`;
+      AK.formulas(o.formulas, [
+        { t: "Regla de producción", e: `P = CMg → ${n(v.P, 2)} = ${n(v.a, 1)} − 2·${n(v.b, 2)}·Q + 3·${n(v.c, 3)}·Q² → Q = <span class="r">${n(q, 2)}</span>` },
+        { t: "Beneficio", e: `P·Q − CT = ${n(v.P, 2)} × ${n(q, 2)} − ${n(CT(q), 1)} = <span class="r">${money(ben, 1)}</span>` },
+        { t: "Regla de cierre", e: `P ${abre ? "≥" : "<"} CVMe mínimo (${money(pCierre, 2)}) → <span class="r">${abre ? "operar" : "cerrar"}</span>` }
+      ]);
+    }
+  });
+
+  /* ---- Tabla editable ---- */
+  (function () {
+    const root = document.querySelector("#t-cam");
+    const st = { P: 10, CT: [20, 26, 30, 36, 44, 56, 72, 92] };
+    root.innerHTML = `<div class="panel ancho"><div class="salidas">
+      <div class="ctl" style="max-width:320px"><label><span>Precio de venta</span><span><input class="num" id="cam-p" type="number" step="0.5" value="${st.P}"><span class="u">$</span></span></label></div>
+      <div class="kpis" id="cam-k"></div>
+      <div class="tabla-wrap"><table class="t" id="cam-t"><thead><tr><th>Q</th><th>CT (editable)</th><th>CMg</th><th>Ingreso</th><th>IMg</th><th>Beneficio</th><th>¿Conviene esta unidad?</th></tr></thead><tbody></tbody></table></div>
+      <div class="btns"><button class="btn" id="cam-add" type="button">+ Añadir fila</button><button class="btn" id="cam-del" type="button">− Quitar fila</button><button class="btn" id="cam-reset" type="button">Ejemplo de la guía</button></div>
+      <div class="grafico" id="cam-g"></div><div class="nota" id="cam-n"></div></div></div>`;
+    const tb = root.querySelector("tbody");
+    function build() {
+      tb.innerHTML = st.CT.map((c, q) => `<tr data-q="${q}"><td>${q}</td><td><input type="number" step="1" value="${c}" data-q="${q}"></td><td></td><td></td><td></td><td></td><td style="text-align:left"></td></tr>`).join("");
+      tb.querySelectorAll("input").forEach((i) => (i.oninput = () => { const x = Number(i.value); if (isFinite(x)) { st.CT[+i.dataset.q] = x; calc(); } }));
+      calc();
+    }
+    function calc() {
+      const P = st.P; let best = 0, bestB = -1e12;
+      const rows = [...tb.rows];
+      st.CT.forEach((ct, q) => {
+        const b = P * q - ct, cmg = q ? ct - st.CT[q - 1] : NaN;
+        if (b > bestB) { bestB = b; best = q; }
+        const r = rows[q].cells;
+        r[2].textContent = q ? money(cmg, 0) : "—";
+        r[3].textContent = money(P * q, 0);
+        r[4].textContent = q ? money(P, 0) : "—";
+        r[5].textContent = money(b, 0); r[5].className = b < 0 ? "neg" : "";
+        r[6].textContent = q ? (P > cmg ? `Sí: deja ${money(P, 0)} y cuesta ${money(cmg, 0)}` : P < cmg ? `No: cuesta ${money(cmg, 0)} y deja ${money(P, 0)}` : "Indiferente") : "Cerrado: se pagan los fijos";
+      });
+      rows.forEach((r, i) => r.classList.toggle("hl", i === best));
+      const CF = st.CT[0], cvme = best ? (st.CT[best] - CF) / best : 0;
+      AK.kpis(root.querySelector("#cam-k"), [
+        { l: "Cantidad óptima", v: n(best), oro: true }, { l: "Beneficio máximo", v: money(bestB) },
+        { l: "Costo fijo (CT en Q = 0)", v: money(CF) }, { l: "CVMe en el óptimo", v: best ? money(cvme, 2) : "—" }
+      ]);
+      const ymax = Math.max(P * 1.6, ...st.CT.slice(1).map((c, i) => c - st.CT[i])) * 1.1;
+      const g = AK.plot(root.querySelector("#cam-g"), { x: [0, st.CT.length - 0.5], y: [0, ymax], xl: "Unidad Q", yl: "$", h: 260, xticks: 1 });
+      st.CT.forEach((c, q) => { if (q) { const m = c - st.CT[q - 1]; g.bar(q, 0.55, m, m <= P ? COL.platino : COL.grafito, { label: money(m, 0) }); } });
+      g.hline(P, { c: COL.oro, w: 2, label: "Precio = " + money(P) }).render();
+      root.querySelector("#cam-n").innerHTML = `Barras: costo marginal de cada unidad. Mientras la barra quede bajo la línea del precio, producir esa unidad suma beneficio. ` +
+        (bestB < 0 ? `En el óptimo pierde ${money(-bestB)}, menos que los ${money(CF)} que perdería cerrando, ${P >= cvme ? `porque el precio cubre el costo variable medio (${money(cvme, 2)}).` : "pero el precio no cubre el CVMe: conviene cerrar."}` : `En el óptimo gana ${money(bestB)}.`);
+    }
+    root.querySelector("#cam-p").oninput = (e) => { const x = Number(e.target.value); if (isFinite(x)) { st.P = x; calc(); } };
+    root.querySelector("#cam-add").onclick = () => { const L = st.CT.length; st.CT.push(Math.round(st.CT[L - 1] + (st.CT[L - 1] - st.CT[L - 2]) + 4)); build(); };
+    root.querySelector("#cam-del").onclick = () => { if (st.CT.length > 3) { st.CT.pop(); build(); } };
+    root.querySelector("#cam-reset").onclick = () => { st.P = 10; st.CT = [20, 26, 30, 36, 44, 56, 72, 92]; root.querySelector("#cam-p").value = 10; build(); };
+    build();
+  })();
+
+  AK.tool("#t-ped", {
+    controls: [
+      { k: "ct", label: "Costo total por unidad (con fijos prorrateados)", min: 1, max: 200, step: 1, value: 60, unit: "$" },
+      { k: "cf", label: "De eso, fijos prorrateados", min: 0, max: 199, step: 1, value: 25, unit: "$" },
+      { k: "po", label: "Precio ofrecido en el pedido", min: 1, max: 200, step: 1, value: 45, unit: "$" },
+      { k: "q", label: "Unidades del pedido", min: 1, max: 5000, step: 1, value: 500 },
+      { k: "cap", type: "check", label: "Hay capacidad ociosa", value: true },
+      { k: "can", type: "check", label: "No canibaliza ventas normales", value: true },
+      { type: "buttons", label: "Cargar", items: [{ label: "Pregunta 14 (sillas)", set: { ct: 60, cf: 25, po: 45, q: 500, cap: true, can: true } }, { label: "Pregunta 20", set: { ct: 50, cf: 20, po: 40, q: 1, cap: true, can: true } }] }
+    ],
+    out: ["kpis", "nota", "formulas"],
+    update(v, o) {
+      const cv = v.ct - v.cf, aporte = (v.po - cv) * v.q;
+      const ok = v.po > cv && v.cap && v.can;
+      AK.kpis(o.kpis, [
+        { l: "Costo marginal (variable)", v: money(cv) }, { l: "Aporte por unidad", v: money(v.po - cv) },
+        { l: "Beneficio extra del pedido", v: money(aporte), oro: true }, { l: "Decisión", v: ok ? "Aceptar" : "Rechazar" }
+      ]);
+      o.nota.innerHTML = ok ? `Compararlo con ${money(v.ct)} lleva a rechazar un pedido rentable. Lo relevante es el costo marginal (${money(cv)}): cada unidad deja ${money(v.po - cv)} para cubrir fijos que se pagan igual.`
+        : v.po <= cv ? "El precio ni siquiera cubre el costo variable: cada unidad resta beneficio." : !v.cap ? "Sin capacidad ociosa, el pedido desplaza ventas a precio normal: el costo real incluye lo que dejas de vender." : "Si tus clientes habituales exigen el mismo precio, el descuento se come tu margen normal.";
+      AK.formulas(o.formulas, [
+        { t: "Costo variable", e: `${money(v.ct)} − ${money(v.cf)} = <span class="r">${money(cv)}</span>` },
+        { t: "Aporte del pedido", e: `(${money(v.po)} − ${money(cv)}) × ${n(v.q)} = <span class="r">${money(aporte)}</span>` }
+      ]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

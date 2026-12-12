@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Árbol de ventas — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+<style>
+  .hoja { display: grid; gap: 12px; }
+  .hoja .q { background: var(--onix); border: 1px solid var(--grafito); border-radius: 12px; padding: 12px 14px; }
+  .hoja .q b { font-family: var(--serif); font-weight: 500; color: var(--blanco); font-size: 16px; }
+  .hoja .q .n { color: var(--oro); margin-right: 8px; }
+  .hoja .q p { font-size: 12.5px; color: var(--gris); margin: 2px 0 8px; }
+  .hoja textarea { width: 100%; min-height: 54px; background: var(--onix-2); border: 1px solid var(--grafito-2); color: var(--blanco); font: 13.5px var(--sans); padding: 8px; border-radius: 3px; resize: vertical; }
+  .hoja textarea:focus { outline: 1px solid var(--oro); }
+</style>
+</head>
+<body data-paso="e1p1" data-tema="13-metodo">
+<main>
+  <div class="cabecera">
+    <span class="ante">13 · Análisis y resolución</span>
+    <h1>Árbol de ventas y método de las 7 preguntas</h1>
+    <p class="lead">Cuando no sepas por dónde empezar, descompón. Las ventas son el producto de factores que se pueden medir por separado, y cada factor apunta a un tipo de causa.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="arbol" data-nombre="Árbol de ventas">
+    <h2>Ventas = clientes que llegan × % que compra × compra promedio × frecuencia</h2>
+    <div class="intro"><p>Compara dos períodos. La herramienta reparte el cambio de ventas entre los cuatro factores, para pasar de «me va mal» a una hipótesis que se puede comprobar con datos.</p></div>
+    <div id="t-arb"></div>
+  </section>
+
+  <section class="herr" id="beneficio" data-nombre="Árbol del beneficio">
+    <h2>Beneficio = (precio − costo variable) × cantidad − costos fijos</h2>
+    <div class="intro"><p>Se puede vender más y ganar menos. Mira cuánto aporta cada palanca a la utilidad y cuál es el punto de equilibrio.</p></div>
+    <div id="t-ben"></div>
+  </section>
+
+  <section class="herr" id="siete" data-nombre="Hoja de las 7 preguntas">
+    <h2>Hoja de trabajo: las 7 preguntas</h2>
+    <div class="intro"><p>Úsala con un examen, una noticia o un cliente. Lo que escribas se guarda en este navegador. Hábito de 10 minutos al día: una noticia, siete respuestas.</p></div>
+    <div class="panel ancho"><div class="salidas">
+      <div class="hoja" id="hoja"></div>
+      <div class="btns"><button class="btn" id="h-copy" type="button">Copiar como texto</button><button class="btn" id="h-clear" type="button">Borrar todo</button><span class="small muted" id="h-msg"></span></div>
+    </div></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-arb", {
+    controls: [
+      { type: "group", label: "Período anterior" },
+      { k: "v0", label: "Clientes que llegan", min: 0, max: 20000, step: 10, value: 5000 },
+      { k: "c0", label: "% que compra", min: 0.5, max: 100, step: 0.5, value: 25, unit: "%" },
+      { k: "t0", label: "Compra promedio", min: 1, max: 2000, step: 1, value: 300, unit: "$" },
+      { k: "f0", label: "Frecuencia (compras por cliente)", min: 1, max: 10, step: 0.1, value: 1 },
+      { type: "group", label: "Período actual" },
+      { k: "v1", label: "Clientes que llegan", min: 0, max: 20000, step: 10, value: 3900 },
+      { k: "c1", label: "% que compra", min: 0.5, max: 100, step: 0.5, value: 24, unit: "%" },
+      { k: "t1", label: "Compra promedio", min: 1, max: 2000, step: 1, value: 300, unit: "$" },
+      { k: "f1", label: "Frecuencia", min: 1, max: 10, step: 0.1, value: 1 },
+      { type: "buttons", label: "Cargar", items: [{ label: "Caso 4: electrodomésticos", set: { v0: 5000, c0: 25, t0: 300, f0: 1, v1: 3900, c1: 24, t1: 300, f1: 1 } }] }
+    ],
+    out: ["kpis", "barras:grafico", "nota", "formulas"],
+    update(v, o) {
+      const S0 = v.v0 * v.c0 / 100 * v.t0 * v.f0, S1 = v.v1 * v.c1 / 100 * v.t1 * v.f1;
+      const L = Math.log(S1 / S0);
+      const parts = [["Clientes que llegan", v.v1 / v.v0, "demanda, competencia, marketing, ciclo"], ["% que compra", v.c1 / v.c0, "precio, producto, atención"], ["Compra promedio", v.t1 / v.t0, "mezcla de productos, poder de compra, inflación"], ["Frecuencia", v.f1 / v.f0, "lealtad, recompra"]];
+      const contrib = parts.map(([l, r, c]) => ({ l, r, c, share: L ? Math.log(r) / L : 0, pts: (S1 - S0) * (L ? Math.log(r) / L : 0) }));
+      AK.kpis(o.kpis, [
+        { l: "Ventas antes", v: money(S0) }, { l: "Ventas ahora", v: money(S1), s: AK.signo(S1 / S0 - 1), oro: true },
+        { l: "Factor que más pesa", v: contrib.slice().sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts))[0].l }
+      ]);
+      AK.barras(o.barras, contrib.map((c) => ({ l: `${c.l} (${AK.signo(c.r - 1)})`, v: c.pts, t: money(c.pts), c: c.pts < 0 ? COL.gris : COL.platino })).concat([{ l: "Cambio total", v: S1 - S0, t: money(S1 - S0), c: COL.oro }]), { lw: 210, vw: 100 });
+      const top = contrib.slice().sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts))[0];
+      o.nota.innerHTML = `La mayor parte del cambio viene de <strong>${top.l.toLowerCase()}</strong> (${pct(Math.abs(top.share), 0)} del total). Causas a investigar: ${top.c}.`;
+      AK.formulas(o.formulas, [
+        { t: "Ventas actuales", e: `${n(v.v1)} × ${n(v.c1, 1)} % × ${money(v.t1)} × ${n(v.f1, 1)} = <span class="r">${money(S1)}</span>` },
+        { t: "Reparto del cambio", e: "aporte de cada factor = cambio total × ln(factor) ÷ ln(ventas₁ ÷ ventas₀)", x: "Como las ventas son un producto, el reparto con logaritmos suma exactamente el cambio total." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-ben", {
+    controls: [
+      { k: "p", label: "Precio", min: 1, max: 200, step: 0.5, value: 3, unit: "$" },
+      { k: "cv", label: "Costo variable", min: 0, max: 190, step: 0.5, value: 1, unit: "$" },
+      { k: "q", label: "Cantidad", min: 0, max: 10000, step: 10, value: 2500 },
+      { k: "cf", label: "Costos fijos", min: 0, max: 50000, step: 100, value: 4000, unit: "$" }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const mc = v.p - v.cv, B = mc * v.q - v.cf, pe = mc > 0 ? Math.ceil(v.cf / mc) : Infinity;
+      AK.kpis(o.kpis, [
+        { l: "Ingreso", v: money(v.p * v.q) }, { l: "Margen de contribución", v: money(mc * v.q), s: `${money(mc, 2)} por unidad` },
+        { l: "Beneficio", v: money(B), oro: true }, { l: "Punto de equilibrio", v: isFinite(pe) ? n(pe) + " u" : "—", s: "redondeado hacia arriba" }
+      ]);
+      const qm = Math.max(v.q, isFinite(pe) ? pe : 0) * 1.6 || 100;
+      const p = AK.plot(o.grafico, { x: [0, qm], y: [0, Math.max(v.p * qm, v.cf + v.cv * qm) * 1.05], xl: "Cantidad", yl: "$", h: 280, fy: (y) => money(y),
+        leyenda: [{ c: COL.blanco, l: "Ingreso" }, { c: COL.plata, l: "Costo total" }, { c: COL.grafito, l: "Costos fijos", dash: true }] });
+      p.hline(v.cf, { c: COL.grafito, dash: true });
+      p.fn((q) => v.p * q, { c: COL.blanco, w: 2.4 }).fn((q) => v.cf + v.cv * q, { c: COL.plata, w: 2.2 });
+      if (isFinite(pe)) p.pt(pe, v.p * pe, { fill: COL.platino, r: 4, label: "equilibrio", lc: COL.platino, anchor: "end", dx: -8 });
+      p.vline(v.q, { c: COL.oro, dash: true, label: B >= 0 ? "ganancia" : "pérdida", lc: COL.oro });
+      p.render();
+      AK.formulas(o.formulas, [
+        { t: "Beneficio", e: `(${money(v.p, 2)} − ${money(v.cv, 2)}) × ${n(v.q)} − ${money(v.cf)} = <span class="r">${money(B)}</span>` },
+        { t: "Punto de equilibrio", e: `CF ÷ MC = ${n(v.cf)} ÷ ${n(mc, 2)} = <span class="r">${isFinite(pe) ? n(pe) : "—"}</span>`, x: "Siempre hacia arriba: con una unidad menos todavía pierde." }
+      ]);
+    }
+  });
+
+  /* ---- Hoja de las 7 preguntas ---- */
+  const preguntas = [
+    ["¿Cuál es la pregunta exacta y qué decisión depende de ella?", "Métrica (ventas, margen, caja), horizonte y quién decide."],
+    ["¿Qué mercado es y quiénes son los actores?", "Clientes, competidores, proveedores, regulador. Estructura de mercado."],
+    ["¿Qué cambió?", "¿Oferta o demanda? ¿Micro o macro? ¿Temporal o permanente?"],
+    ["¿Cuál es el mecanismo?", "Cadena causa → efecto. Cada flecha justificada con un concepto."],
+    ["¿Cuánto?", "Elasticidad, margen, punto de equilibrio, crecimiento real, valor presente. Escenarios."],
+    ["¿Qué pasa después?", "Competidores, clientes, gobierno. Corto frente a largo plazo."],
+    ["¿Qué recomiendo?", "Respuesta primero, 2–3 razones, números, riesgo y siguiente paso."]
+  ];
+  const KEY = "aktham-7preguntas";
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+  const hoja = document.getElementById("hoja");
+  hoja.innerHTML = preguntas.map(([q, h], i) => `<div class="q"><b><span class="n">${i + 1}</span>${q}</b><p>${h}</p><textarea data-i="${i}" aria-label="${AK.esc(q)}"></textarea></div>`).join("");
+  hoja.querySelectorAll("textarea").forEach((t) => {
+    t.value = saved[t.dataset.i] || "";
+    t.oninput = () => { saved[t.dataset.i] = t.value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  });
+  const msg = document.getElementById("h-msg");
+  document.getElementById("h-copy").onclick = async () => {
+    const txt = preguntas.map(([q], i) => `${i + 1}. ${q}\n${saved[i] || ""}`).join("\n\n");
+    try { await navigator.clipboard.writeText(txt); msg.textContent = "Copiado."; } catch (e) { msg.textContent = "No se pudo copiar."; }
+  };
+  document.getElementById("h-clear").onclick = () => { saved = {}; try { localStorage.removeItem(KEY); } catch (e) {} hoja.querySelectorAll("textarea").forEach((t) => (t.value = "")); };
+})();
+</script>
+</body>
+</html>

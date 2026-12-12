@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seis ideas — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="01-seis-ideas">
+<main>
+  <div class="cabecera">
+    <span class="ante">01 · Microeconomía</span>
+    <h1>Seis ideas que ordenan todo</h1>
+    <p class="lead">Escasez, costo de oportunidad, margen, incentivos, comercio y costo hundido. Casi cualquier consejo a un negocio es una aplicación de alguna de ellas. Aquí puedes calcular las que tienen números.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="oportunidad" data-nombre="Ganancia contable y económica">
+    <h2>Costo de oportunidad: ganancia contable y económica</h2>
+    <div class="intro"><p>La ganancia contable resta solo lo que se paga. La económica también resta lo que el dueño deja de ganar: el sueldo que tendría como empleado y lo que rendiría su capital en otra parte. Un negocio puede «ganar» y aun así destruir valor.</p></div>
+    <div id="t-op"></div>
+  </section>
+
+  <section class="herr" id="fpp" data-nombre="Frontera de posibilidades">
+    <h2>Escasez: la frontera de posibilidades de producción</h2>
+    <div class="intro"><p>Con recursos limitados, producir más de una cosa obliga a producir menos de otra. La curva marca lo máximo posible. Su pendiente es el <strong>costo de oportunidad</strong>: cuántas unidades de B sacrificas por una unidad más de A. Como la curva es cóncava, ese costo crece a medida que te especializas.</p></div>
+    <div id="t-fpp"></div>
+  </section>
+
+  <section class="herr" id="comparativa" data-nombre="Ventaja comparativa">
+    <h2>Comercio y ventaja comparativa</h2>
+    <div class="intro"><p>Conviene especializarse en lo que haces con <strong>menor costo de oportunidad</strong>, no en lo que haces mejor. Escribe cuántas horas le toma a cada persona hacer una unidad de cada tarea.</p></div>
+    <div id="t-vc"></div>
+  </section>
+
+  <section class="herr" id="hundido" data-nombre="Costo hundido">
+    <h2>Costos hundidos: lo pasado no decide</h2>
+    <div class="intro"><p>Lo ya gastado no cambia con tu decisión, así que no entra en ella. Solo cuentan lo que falta gastar y lo que va a rendir.</p></div>
+    <div id="t-hun"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  AK.tool("#t-op", {
+    controls: [
+      { k: "gc", label: "Ganancia contable al mes", min: -2000, max: 10000, step: 50, value: 2000, unit: "$" },
+      { k: "sa", label: "Sueldo que ganaría empleado", min: 0, max: 6000, step: 50, value: 1800, unit: "$", help: "Costo implícito: el tiempo del dueño." },
+      { k: "cap", label: "Capital invertido en el negocio", min: 0, max: 200000, step: 1000, value: 30000, unit: "$" },
+      { k: "r", label: "Rendimiento alternativo anual", min: 0, max: 30, step: 0.5, value: 10, unit: "%", help: "Lo que rendiría ese dinero en su mejor uso alternativo." },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Panadería de la guía", set: { gc: 2000, sa: 1800, cap: 30000, r: 10 } },
+        { label: "Pregunta 01", set: { gc: 2000, sa: 1500, cap: 40000, r: 9 } }
+      ]}
+    ],
+    out: ["kpis", "barras:grafico", "nota", "formulas"],
+    update(v, o) {
+      const rc = v.cap * v.r / 100 / 12, ge = v.gc - v.sa - rc;
+      AK.kpis(o.kpis, [
+        { l: "Ganancia contable", v: money(v.gc), s: "lo que dice el contador" },
+        { l: "Costos de oportunidad", v: money(v.sa + rc), s: `sueldo ${money(v.sa)} + capital ${money(rc)}` },
+        { l: "Ganancia económica", v: money(ge), s: "al mes", oro: true }
+      ]);
+      AK.barras(o.barras, [
+        { l: "Ganancia contable", v: v.gc, t: money(v.gc), c: COL.platino },
+        { l: "− Sueldo alternativo", v: -v.sa, t: "−" + money(v.sa) },
+        { l: "− Rendimiento del capital", v: -rc, t: "−" + money(rc) },
+        { l: "= Ganancia económica", v: ge, t: money(ge), c: COL.oro }
+      ], { lw: 170 });
+      o.nota.innerHTML = ge >= 0
+        ? `<strong>Crea valor.</strong> Después de pagar su tiempo y su capital, al dueño le quedan ${money(ge)} al mes más que en su mejor alternativa.`
+        : `<strong>Destruye valor.</strong> Aunque el contador muestre ${money(v.gc)}, el dueño estaría ${money(-ge)} al mes mejor como empleado y con su dinero invertido en otra parte.`;
+      AK.formulas(o.formulas, [
+        { t: "Rendimiento perdido del capital", e: `${money(v.cap)} × ${n(v.r, 1)} % ÷ 12 = <span class="r">${money(rc)}</span> al mes` },
+        { t: "Ganancia económica", e: `${money(v.gc)} − ${money(v.sa)} − ${money(rc)} = <span class="r">${money(ge)}</span>`, x: "Ganancia económica = ganancia contable − costos implícitos (de oportunidad)." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-fpp", {
+    controls: [
+      { k: "X", label: "Máximo de A (solo A)", min: 20, max: 200, step: 5, value: 100, help: "Ej.: diagnósticos al año si solo hicieras eso." },
+      { k: "Y", label: "Máximo de B (solo B)", min: 20, max: 200, step: 5, value: 80, help: "Ej.: publicaciones al año si solo hicieras eso." },
+      { k: "x", label: "Producción elegida de A", min: 0, max: 200, step: 1, value: 60 },
+      { k: "crec", label: "Crecimiento (más recursos o tecnología)", min: 0, max: 50, step: 1, value: 0, unit: "%" },
+      { type: "group", label: "Prueba un punto (A, B)" },
+      { k: "px", label: "A deseado", min: 0, max: 220, step: 1, value: 40 },
+      { k: "py", label: "B deseado", min: 0, max: 220, step: 1, value: 50 }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const g = 1 + v.crec / 100, X = v.X * g, Y = v.Y * g;
+      const x = Math.min(v.x, X - 0.001), y = Y * Math.sqrt(1 - (x / X) ** 2);
+      const slope = (Y * x) / (X * X * Math.sqrt(1 - (x / X) ** 2));
+      const yAt = (a) => (a >= X ? 0 : Y * Math.sqrt(1 - (a / X) ** 2));
+      const s = (v.px / X) ** 2 + (v.py / Y) ** 2;
+      const estado = Math.abs(s - 1) < 0.02 ? "Eficiente (sobre la curva)" : s < 1 ? "Posible pero ineficiente" : "Inalcanzable hoy";
+      AK.kpis(o.kpis, [
+        { l: "B que puedes hacer", v: n(y, 1), s: `con A = ${n(x, 0)}` },
+        { l: "Costo de oportunidad", v: n(slope, 2), s: "unidades de B por 1 más de A", oro: true },
+        { l: "Punto probado", v: `(${n(v.px)}, ${n(v.py)})`, s: estado }
+      ]);
+      const m = Math.max(v.X, v.Y) * 1.55;
+      const p = AK.plot(o.grafico, { x: [0, m], y: [0, m * 0.8], xl: "Bien A", yl: "Bien B" });
+      p.poly([[0, 0], ...Array.from({ length: 61 }, (_, i) => [X * i / 60, yAt(X * i / 60)]), [X, 0]], COL.areaA);
+      if (v.crec) p.fn((a) => (a > v.X ? NaN : v.Y * Math.sqrt(1 - (a / v.X) ** 2)), { c: COL.grafito, dash: true, to: v.X, n: 200 });
+      p.fn((a) => (a > X ? NaN : yAt(a)), { c: COL.blanco, w: 2.4, to: X, n: 200, label: "Frontera", labelAt: [X * 0.72, yAt(X * 0.72)], dx: 8, dy: -6 });
+      // tangente
+      p.fn((a) => y - slope * (a - x), { c: COL.oro, w: 1, dash: true, from: Math.max(0, x - X * 0.25), to: Math.min(m, x + X * 0.25) });
+      p.guide(x, y, { lx: n(x, 0), ly: n(y, 1) }).pt(x, y, { label: "Elegido" });
+      p.pt(v.px, v.py, { fill: s <= 1.02 ? COL.platino : COL.gris, r: 5, label: estado.split(" ")[0], lc: COL.platino });
+      p.render();
+      AK.formulas(o.formulas, [
+        { t: "Frontera (modelo cóncavo)", e: `(A ÷ ${n(X, 0)})² + (B ÷ ${n(Y, 0)})² = 1` },
+        { t: "B posible con A elegido", e: `B = ${n(Y, 0)} × √(1 − (${n(x, 0)} ÷ ${n(X, 0)})²) = <span class="r">${n(y, 1)}</span>` },
+        { t: "Costo de oportunidad (pendiente)", e: `ΔB ÷ ΔA ≈ <span class="r">${n(slope, 2)}</span>`, x: "Mueve A hacia la derecha: el costo de cada unidad extra de A sube. Eso es la ley del costo de oportunidad creciente." },
+        { t: "Punto probado", e: `(${n(v.px)} ÷ ${n(X, 0)})² + (${n(v.py)} ÷ ${n(Y, 0)})² = <span class="r">${n(s, 2)}</span>`, x: "Menor que 1: dentro (ineficiente). Igual a 1: sobre la curva. Mayor que 1: fuera (inalcanzable sin crecer)." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-vc", {
+    controls: [
+      { type: "group", label: "Horas por unidad · Persona 1 (tú)" },
+      { k: "a1", label: "Tarea A (ej. un diagnóstico)", min: 0.5, max: 20, step: 0.5, value: 4, unit: "h" },
+      { k: "b1", label: "Tarea B (ej. una pieza de diseño)", min: 0.5, max: 20, step: 0.5, value: 2, unit: "h" },
+      { type: "group", label: "Horas por unidad · Persona 2" },
+      { k: "a2", label: "Tarea A", min: 0.5, max: 20, step: 0.5, value: 10, unit: "h" },
+      { k: "b2", label: "Tarea B", min: 0.5, max: 20, step: 0.5, value: 3, unit: "h" },
+      { k: "H", label: "Horas disponibles de cada uno", min: 10, max: 80, step: 1, value: 40, unit: "h" }
+    ],
+    out: ["kpis", "tabla", "nota", "formulas"],
+    update(v, o) {
+      const c1 = v.a1 / v.b1, c2 = v.a2 / v.b2; // costo de 1 A en unidades de B
+      const absA = v.a1 < v.a2 ? "Persona 1" : v.a1 > v.a2 ? "Persona 2" : "Empate";
+      const absB = v.b1 < v.b2 ? "Persona 1" : v.b1 > v.b2 ? "Persona 2" : "Empate";
+      const compA = c1 < c2 ? "Persona 1" : c1 > c2 ? "Persona 2" : "Ninguna";
+      const compB = compA === "Persona 1" ? "Persona 2" : compA === "Persona 2" ? "Persona 1" : "Ninguna";
+      AK.kpis(o.kpis, [
+        { l: "Se especializa en A", v: compA, s: "menor costo de oportunidad", oro: true },
+        { l: "Se especializa en B", v: compB, s: "menor costo de oportunidad", oro: true }
+      ]);
+      AK.tabla(o.tabla, ["", "Horas por A", "Horas por B", "Costo de 1 A", "Costo de 1 B", `Máx. A en ${v.H} h`, `Máx. B en ${v.H} h`], [
+        ["Persona 1", n(v.a1, 1), n(v.b1, 1), n(c1, 2) + " B", n(1 / c1, 2) + " A", n(v.H / v.a1, 1), n(v.H / v.b1, 1)],
+        ["Persona 2", n(v.a2, 1), n(v.b2, 1), n(c2, 2) + " B", n(1 / c2, 2) + " A", n(v.H / v.a2, 1), n(v.H / v.b2, 1)]
+      ], { hl: compA === "Persona 1" ? 0 : compA === "Persona 2" ? 1 : -1 });
+      let nota = `Ventaja absoluta en A: <strong>${absA}</strong>; en B: <strong>${absB}</strong>. `;
+      if (compA === "Ninguna") nota += "Los costos de oportunidad son iguales: especializarse no crea ganancia.";
+      else nota += `Aunque ${absA === absB && absA !== "Empate" ? absA.toLowerCase() + " sea mejor en las dos tareas" : "cada uno tenga sus fortalezas"}, conviene que ${compA.toLowerCase()} haga A y ${compB.toLowerCase()} haga B: cada uno renuncia a menos para hacer lo suyo. Es la lógica de delegar y tercerizar.`;
+      o.nota.innerHTML = nota;
+      AK.formulas(o.formulas, [
+        { t: "Costo de oportunidad de 1 A (persona 1)", e: `${n(v.a1, 1)} h ÷ ${n(v.b1, 1)} h = <span class="r">${n(c1, 2)} B</span>` },
+        { t: "Costo de oportunidad de 1 A (persona 2)", e: `${n(v.a2, 1)} h ÷ ${n(v.b2, 1)} h = <span class="r">${n(c2, 2)} B</span>` }
+      ]);
+    }
+  });
+
+  AK.tool("#t-hun", {
+    controls: [
+      { k: "ya", label: "Ya invertido (hundido)", min: 0, max: 200000, step: 1000, value: 80000, unit: "$" },
+      { k: "falta", label: "Lo que falta gastar", min: 0, max: 200000, step: 1000, value: 40000, unit: "$" },
+      { k: "rinde", label: "Lo que va a rendir", min: 0, max: 300000, step: 1000, value: 30000, unit: "$" },
+      { type: "buttons", label: "Cargar", items: [{ label: "Pregunta 06 (la app)", set: { ya: 80000, falta: 40000, rinde: 30000 } }] }
+    ],
+    out: ["kpis", "nota", "formulas"],
+    update(v, o) {
+      const neto = v.rinde - v.falta;
+      AK.kpis(o.kpis, [
+        { l: "Valor de seguir", v: money(neto), s: "rinde − falta gastar", oro: true },
+        { l: "Decisión", v: neto > 0 ? "Seguir" : neto < 0 ? "Abandonar" : "Indiferente" },
+        { l: "Lo hundido", v: money(v.ya), s: "no entra en la cuenta" }
+      ]);
+      o.nota.innerHTML = neto >= 0
+        ? `Terminar crea ${money(neto)}. Conviene seguir, y no por los ${money(v.ya)} ya gastados: seguiría conviniendo aunque fueran cero.`
+        : `Gastar ${money(v.falta)} para obtener ${money(v.rinde)} destruye ${money(-neto)}. Los ${money(v.ya)} ya se perdieron con cualquier decisión. La frase «no podemos abandonarlo» es la falacia del Concorde.`;
+      AK.formulas(o.formulas, [{ t: "Regla", e: `Seguir si lo que rinde > lo que falta gastar → ${money(v.rinde)} − ${money(v.falta)} = <span class="r">${money(neto)}</span>` }]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

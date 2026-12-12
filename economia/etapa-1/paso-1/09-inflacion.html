@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflación — Economía AKTHAM</title>
+<link rel="icon" href="../../assets/img/favicon-32x32.png">
+<link rel="stylesheet" href="../../assets/css/aktham.css">
+<script src="../../assets/js/temario.js"></script>
+<script src="../../assets/js/core.js"></script>
+</head>
+<body data-paso="e1p1" data-tema="09-inflacion">
+<main>
+  <div class="cabecera">
+    <span class="ante">09 · Macroeconomía</span>
+    <h1>Inflación</h1>
+    <p class="lead">El aumento sostenido y generalizado de los precios. En Venezuela y buena parte de América Latina es lo primero que hay que mirar en cualquier análisis.</p>
+    <div class="indice-local"></div>
+  </div>
+
+  <section class="herr" id="ipc" data-nombre="Tu propio IPC">
+    <h2>Arma tu índice de precios (IPC)</h2>
+    <div class="intro"><p>El IPC compara el costo de una canasta fija hoy con su costo en un período base. Edita los productos, las cantidades y los precios. Si la canasta costaba 100 y ahora cuesta 112, la inflación fue 12 %.</p></div>
+    <div id="t-ipc"></div>
+  </section>
+
+  <section class="herr" id="ventas-reales" data-nombre="Ventas reales">
+    <h2>Lo nominal engaña: ventas en términos reales</h2>
+    <div class="intro"><p>El dueño ve +40 % y celebra. Si la inflación fue 50 %, en poder de compra el negocio se achicó. Además puedes separar cuánto del crecimiento fue precio y cuánto fueron unidades.</p></div>
+    <div id="t-real"></div>
+  </section>
+
+  <section class="herr" id="cuantitativa" data-nombre="M × V = P × Y">
+    <h2>La ecuación cuantitativa: M × V = P × Y</h2>
+    <div class="intro"><p>Dinero en circulación × velocidad = nivel de precios × producción real. Si M crece mucho más rápido que Y y V no baja, P tiene que subir. Cuando la gente pierde confianza en la moneda la gasta más rápido (V sube) y la inflación se acelera. Es lo que hay detrás de toda hiperinflación.</p></div>
+    <div id="t-mv"></div>
+  </section>
+
+  <section class="herr" id="cobro" data-nombre="Cuentas por cobrar">
+    <h2>Cobrar en 60 días es cobrar en dinero que vale menos</h2>
+    <div class="intro"><p>Con inflación, cada día de crédito al cliente encoge lo que recibes. Calcula cuánto pierdes y cuánto podrías ofrecer como descuento por pronto pago.</p></div>
+    <div id="t-cob"></div>
+  </section>
+</main>
+<script>
+(function () {
+  const { n, money, pct, COL } = AK;
+
+  /* ---- IPC editable ---- */
+  (function () {
+    const root = document.querySelector("#t-ipc");
+    const def = [["Harina (kg)", 8, 1.2, 1.5], ["Arroz (kg)", 6, 1.5, 1.6], ["Carne (kg)", 4, 7, 8.4], ["Leche (L)", 10, 1.4, 1.6], ["Transporte (pasaje)", 40, 0.5, 0.55], ["Alquiler (mes)", 1, 250, 275], ["Electricidad (mes)", 1, 20, 21]];
+    let rows = def.map((r) => r.slice());
+    root.innerHTML = `<div class="panel ancho"><div class="salidas"><div class="kpis" id="ipc-k"></div>
+      <div class="tabla-wrap"><table class="t"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio base</th><th>Precio hoy</th><th>Cambio</th><th>Costo base</th><th>Costo hoy</th><th>Aporte a la inflación</th></tr></thead><tbody></tbody></table></div>
+      <div class="btns"><button class="btn" type="button" id="ipc-add">+ Añadir producto</button><button class="btn" type="button" id="ipc-del">− Quitar último</button><button class="btn" type="button" id="ipc-r">Canasta de ejemplo</button></div>
+      <div class="grafico" id="ipc-g"></div><div class="formulas" id="ipc-f"></div></div></div>`;
+    const tb = root.querySelector("tbody");
+    function build() {
+      tb.innerHTML = rows.map((r, i) => `<tr><td><input class="txt" value="${AK.esc(r[0])}" data-i="${i}" data-j="0"></td>${[1, 2, 3].map((j) => `<td><input type="number" step="any" value="${r[j]}" data-i="${i}" data-j="${j}"></td>`).join("")}<td></td><td></td><td></td><td></td></tr>`).join("");
+      tb.querySelectorAll("input").forEach((inp) => (inp.oninput = () => { const i = +inp.dataset.i, j = +inp.dataset.j; rows[i][j] = j ? Number(inp.value) || 0 : inp.value; calc(); }));
+      calc();
+    }
+    function calc() {
+      const b = rows.reduce((s, r) => s + r[1] * r[2], 0), h = rows.reduce((s, r) => s + r[1] * r[3], 0);
+      const inf = h / b - 1;
+      [...tb.rows].forEach((tr, i) => {
+        const r = rows[i], cb = r[1] * r[2], ch = r[1] * r[3], c = tr.cells;
+        c[4].textContent = AK.signo(r[3] / r[2] - 1); c[5].textContent = money(cb, 2); c[6].textContent = money(ch, 2);
+        c[7].textContent = AK.signo((ch - cb) / b, 2) + " pts";
+      });
+      AK.kpis(root.querySelector("#ipc-k"), [
+        { l: "Canasta base", v: money(b, 2) }, { l: "Canasta hoy", v: money(h, 2) },
+        { l: "IPC (base = 100)", v: n(100 * h / b, 1) }, { l: "Inflación", v: AK.signo(inf), oro: true }
+      ]);
+      AK.barras(root.querySelector("#ipc-g"), rows.map((r) => ({ l: AK.esc(r[0]), v: (r[1] * (r[3] - r[2])) / b * 100, t: AK.signo((r[1] * (r[3] - r[2])) / b, 2) })), { lw: 170 });
+      AK.formulas(root.querySelector("#ipc-f"), [
+        { t: "IPC", e: `costo hoy ÷ costo base × 100 = ${n(h, 2)} ÷ ${n(b, 2)} × 100 = <span class="r">${n(100 * h / b, 1)}</span>` },
+        { t: "Inflación", e: `IPC ÷ 100 − 1 = <span class="r">${AK.signo(inf, 2)}</span>`, x: "Las barras muestran cuántos puntos aporta cada producto: pesa su cambio de precio y cuánto se compra de él. El alquiler pesa mucho." }
+      ]);
+    }
+    root.querySelector("#ipc-add").onclick = () => { rows.push(["Nuevo producto", 1, 10, 11]); build(); };
+    root.querySelector("#ipc-del").onclick = () => { if (rows.length > 1) { rows.pop(); build(); } };
+    root.querySelector("#ipc-r").onclick = () => { rows = def.map((r) => r.slice()); build(); };
+    build();
+  })();
+
+  AK.tool("#t-real", {
+    controls: [
+      { k: "v1", label: "Ventas año anterior", min: 0, max: 5000000, step: 10000, value: 1000000 },
+      { k: "v2", label: "Ventas este año", min: 0, max: 5000000, step: 10000, value: 1400000 },
+      { k: "pi", label: "Inflación del año", min: 0, max: 300, step: 0.5, value: 50, unit: "%" },
+      { k: "pp", label: "Cuánto subió sus propios precios", min: 0, max: 300, step: 0.5, value: 50, unit: "%" },
+      { type: "buttons", label: "Cargar", items: [
+        { label: "Guía: +40 % con 50 %", set: { v1: 1000000, v2: 1400000, pi: 50, pp: 50 } },
+        { label: "Pregunta 15", set: { v1: 2000000, v2: 2600000, pi: 20, pp: 25 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const g = v.v2 / v.v1 - 1, r = (1 + g) / (1 + v.pi / 100) - 1, u = (1 + g) / (1 + v.pp / 100) - 1;
+      AK.kpis(o.kpis, [
+        { l: "Crecimiento nominal", v: AK.signo(g) }, { l: "Crecimiento real", v: AK.signo(r), s: "poder de compra", oro: true },
+        { l: "Unidades vendidas", v: AK.signo(u), s: "nominal ÷ sus precios" },
+        { l: "Ventas de este año a precios del anterior", v: n(v.v2 / (1 + v.pi / 100)) }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 4], y: [0, Math.max(v.v1, v.v2) * 1.2], noxticks: true, yl: "Ventas", h: 260, fy: (y) => n(y / 1000) + " k" });
+      p.bar(0.8, 0.8, v.v1, COL.grafito, { label: n(v.v1) }).text(0.8, 0, "Año anterior", { dy: 16, c: COL.gris });
+      p.bar(2, 0.8, v.v2, COL.plata, { label: n(v.v2) }).text(2, 0, "Este año (nominal)", { dy: 16, c: COL.gris });
+      p.bar(3.2, 0.8, v.v2 / (1 + v.pi / 100), COL.oro, { label: n(v.v2 / (1 + v.pi / 100)) }).text(3.2, 0, "Este año (real)", { dy: 16, c: COL.oro });
+      p.render();
+      AK.formulas(o.formulas, [
+        { t: "Crecimiento real", e: `(1 + nominal) ÷ (1 + inflación) − 1 = ${n(1 + g, 3)} ÷ ${n(1 + v.pi / 100, 3)} − 1 = <span class="r">${AK.signo(r, 2)}</span>` },
+        { t: "Unidades", e: `(1 + nominal) ÷ (1 + sus precios) − 1 = ${n(1 + g, 3)} ÷ ${n(1 + v.pp / 100, 3)} − 1 = <span class="r">${AK.signo(u, 2)}</span>`, x: "Si subió precios más que la inflación y aun así vendió más unidades, tiene poder de precio." },
+        { t: "El error frecuente", e: `${n(g * 100, 1)} − ${n(v.pi, 1)} = ${n(g * 100 - v.pi, 1)} % (restar)`, x: "Es una aproximación que se vuelve muy imprecisa con inflación alta." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-mv", {
+    controls: [
+      { k: "m", label: "Crecimiento del dinero (M)", min: -10, max: 500, step: 1, value: 30, unit: "%" },
+      { k: "vv", label: "Cambio de la velocidad (V)", min: -30, max: 200, step: 1, value: 0, unit: "%" },
+      { k: "y", label: "Crecimiento de la producción real (Y)", min: -20, max: 15, step: 0.5, value: 3, unit: "%" },
+      { type: "buttons", label: "Escenarios", items: [
+        { label: "Estable", set: { m: 5, vv: 0, y: 3 } },
+        { label: "Emisión para el déficit", set: { m: 60, vv: 10, y: -2 } },
+        { label: "Pérdida de confianza", set: { m: 300, vv: 80, y: -10 } }
+      ]}
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const p = (1 + v.m / 100) * (1 + v.vv / 100) / (1 + v.y / 100) - 1;
+      AK.kpis(o.kpis, [
+        { l: "Inflación implícita (P)", v: AK.signo(p), oro: true, s: p > 0.5 ? "muy alta" : p > 0.1 ? "alta" : p > 0.03 ? "moderada" : "baja" },
+        { l: "Aproximación", v: n(v.m + v.vv - v.y, 1) + " %", s: "%M + %V − %Y" }
+      ]);
+      const g = AK.plot(o.grafico, { x: [-10, 300], y: [0, 400], xl: "Crecimiento del dinero (%)", yl: "Inflación (%)", h: 280, fx: (x) => n(x) });
+      g.fn((m) => ((1 + m / 100) * (1 + v.vv / 100) / (1 + v.y / 100) - 1) * 100, { c: COL.blanco, w: 2.4, label: `V ${AK.signo(v.vv / 100, 0)}` });
+      g.fn((m) => ((1 + m / 100) / (1 + v.y / 100) - 1) * 100, { c: COL.grafito, dash: true, label: "V constante", lc: COL.gris });
+      g.guide(v.m, p * 100, { lx: n(v.m) + " %", ly: n(p * 100, 1) + " %" }).pt(v.m, p * 100).render();
+      AK.formulas(o.formulas, [
+        { t: "En crecimientos", e: `(1 + %P) = (1 + %M)(1 + %V) ÷ (1 + %Y) = ${n(1 + v.m / 100, 2)} × ${n(1 + v.vv / 100, 2)} ÷ ${n(1 + v.y / 100, 3)} → %P = <span class="r">${AK.signo(p)}</span>` },
+        { t: "Lectura", e: "Emisión sin producción = inflación", x: "Alemania 1923, Zimbabue 2008, Venezuela desde 2017: un gobierno que financia su déficit imprimiendo dinero." }
+      ]);
+    }
+  });
+
+  AK.tool("#t-cob", {
+    controls: [
+      { k: "f", label: "Factura", min: 100, max: 100000, step: 100, value: 10000, unit: "$" },
+      { k: "d", label: "Días de cobro", min: 0, max: 180, step: 1, value: 60 },
+      { k: "pi", label: "Inflación mensual", min: 0, max: 30, step: 0.1, value: 5, unit: "%" }
+    ],
+    out: ["kpis", "grafico", "formulas"],
+    update(v, o) {
+      const factor = Math.pow(1 + v.pi / 100, v.d / 30), real = v.f / factor, perd = v.f - real;
+      AK.kpis(o.kpis, [
+        { l: "Valor real al cobrar", v: money(real), s: "en dinero de hoy" },
+        { l: "Pérdida por esperar", v: money(perd), s: pct(perd / v.f) + " de la factura", oro: true },
+        { l: "Descuento por pronto pago que empata", v: pct(1 - 1 / factor), s: "si te pagan hoy" }
+      ]);
+      const p = AK.plot(o.grafico, { x: [0, 180], y: [0, v.f * 1.05], xl: "Días de cobro", yl: "Valor real", h: 260, fy: (y) => money(y) });
+      p.fn((d) => v.f / Math.pow(1 + v.pi / 100, d / 30), { c: COL.blanco, w: 2.4 });
+      p.guide(v.d, real, { lx: v.d + " días", ly: money(real) }).pt(v.d, real).render();
+      AK.formulas(o.formulas, [{ t: "Valor real", e: `${money(v.f)} ÷ (1 + ${n(v.pi, 1)} %)^(${v.d} ÷ 30) = <span class="r">${money(real)}</span>`, x: "Recomendación: cobrar rápido, anticipos y descuentos por pronto pago menores que esta pérdida." }]);
+    }
+  });
+})();
+</script>
+</body>
+</html>
