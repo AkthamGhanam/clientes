@@ -13,8 +13,13 @@ const papa = porId.get('papa'); // kg, paso 0,5
 const platano = porId.get('platano'); // unidad, con madurez
 const limon = porId.get('limon'); // kg, paso 0,25
 const OPCIONES_VALIDACION = { formasDePago: TIENDA.formasDePago, deliveryActivo: true };
+// Horario fijo para probar la lógica sin depender del horario real de la tienda.
+const HORARIO_EJEMPLO = [
+  { abre: '07:00', cierra: '14:00' }, // domingo
+  ...Array(6).fill({ abre: '07:00', cierra: '20:00' }), // lunes a sábado
+];
 
-test('catálogo: ids únicos y seguros, unidades y categorías conocidas, ilustración existente', () => {
+test('catálogo: ids únicos y seguros, unidades y categorías conocidas, imagen existente', () => {
   const ids = new Set();
   const categorias = new Set(CATEGORIAS.map((c) => c.id));
   for (const p of PRODUCTOS) {
@@ -23,7 +28,14 @@ test('catálogo: ids únicos y seguros, unidades y categorías conocidas, ilustr
     ids.add(p.id);
     assert.ok(UNIDADES[p.unidad], `unidad desconocida en ${p.id}`);
     assert.ok(categorias.has(p.categoria), `categoría desconocida en ${p.id}`);
-    assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'productos', `${p.id}.svg`)), `falta la ilustración de ${p.id}`);
+    if (p.foto) {
+      for (const ancho of [240, 480]) {
+        const foto = path.join(__dirname, '..', 'assets', 'fotos', 'productos', `${p.id}-${ancho}.webp`);
+        assert.ok(fs.existsSync(foto), `falta la foto ${ancho} de ${p.id}`);
+      }
+    } else {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'productos', `${p.id}.svg`)), `falta la ilustración de ${p.id}`);
+    }
     if (p.opciones) assert.equal(new Set(p.opciones).size, p.opciones.length, `opciones repetidas en ${p.id}`);
     assert.ok(p.precio === null || (typeof p.precio === 'number' && p.precio > 0), `precio inválido en ${p.id}`);
   }
@@ -33,6 +45,17 @@ test('configuración: WhatsApp y horario válidos', () => {
   assert.doesNotThrow(() => P.enlaceWhatsApp(TIENDA.whatsapp, 'hola'));
   assert.equal(TIENDA.horario.length, 7);
   assert.ok(TIENDA.formasDePago.length > 0);
+});
+
+test('configuración: datos reales de la ficha de Google', () => {
+  assert.equal(TIENDA.modoDemo, false);
+  assert.equal(TIENDA.whatsapp, '584140459516');
+  assert.equal(P.soloDigitos(TIENDA.telefono), '04140459516');
+  assert.deepEqual(P.resumirHorario(TIENDA.horario).map((g) => `${g.etiqueta}: ${g.horas}`), [
+    'Todos los días: 7:00 a. m. – 10:00 p. m.',
+  ]);
+  assert.ok(Math.abs(TIENDA.coordenadas.lat - 10.17) < 0.05 && Math.abs(TIENDA.coordenadas.lng + 67.91) < 0.05, 'coordenadas en Los Guayos');
+  assert.match(TIENDA.mapa, /^https:\/\/maps\.google\.com\/\?cid=\d+$/);
 });
 
 test('normalizarCantidad: redondea al paso, corta al máximo y saca lo que no llega al mínimo', () => {
@@ -185,10 +208,10 @@ test('estadoHorario: abierto, antes de abrir, después de cerrar y días cerrado
   const zona = 'America/Caracas';
   const enCaracas = (iso) => new Date(`${iso}-04:00`);
   // 10 de diciembre de 2026 es jueves
-  assert.equal(P.estadoHorario(TIENDA.horario, enCaracas('2026-12-10T10:00:00'), zona).abierto, true);
-  assert.match(P.estadoHorario(TIENDA.horario, enCaracas('2026-12-10T10:00:00'), zona).texto, /cierra a las 8:00 p\. m\./);
-  assert.match(P.estadoHorario(TIENDA.horario, enCaracas('2026-12-10T06:30:00'), zona).texto, /abre hoy a las 7:00 a\. m\./);
-  assert.match(P.estadoHorario(TIENDA.horario, enCaracas('2026-12-10T20:00:00'), zona).texto, /abre mañana/);
+  assert.equal(P.estadoHorario(HORARIO_EJEMPLO, enCaracas('2026-12-10T10:00:00'), zona).abierto, true);
+  assert.match(P.estadoHorario(HORARIO_EJEMPLO, enCaracas('2026-12-10T10:00:00'), zona).texto, /cierra a las 8:00 p\. m\./);
+  assert.match(P.estadoHorario(HORARIO_EJEMPLO, enCaracas('2026-12-10T06:30:00'), zona).texto, /abre hoy a las 7:00 a\. m\./);
+  assert.match(P.estadoHorario(HORARIO_EJEMPLO, enCaracas('2026-12-10T20:00:00'), zona).texto, /abre mañana/);
   const soloLunes = [null, { abre: '08:00', cierra: '12:00' }, null, null, null, null, null];
   assert.match(P.estadoHorario(soloLunes, enCaracas('2026-12-10T10:00:00'), zona).texto, /abre el lunes a las 8:00 a\. m\./);
   assert.equal(P.estadoHorario(Array(7).fill(null), new Date(), zona).texto, 'Horario por confirmar');
@@ -197,7 +220,7 @@ test('estadoHorario: abierto, antes de abrir, después de cerrar y días cerrado
 });
 
 test('resumirHorario: agrupa días iguales empezando el lunes', () => {
-  const r = P.resumirHorario(TIENDA.horario);
+  const r = P.resumirHorario(HORARIO_EJEMPLO);
   assert.deepEqual(r.map((g) => `${g.etiqueta}: ${g.horas}`), [
     'Lunes a sábado: 7:00 a. m. – 8:00 p. m.',
     'Domingo: 7:00 a. m. – 2:00 p. m.',
@@ -212,4 +235,6 @@ test('coincide: busca sin acentos ni mayúsculas y por alias', () => {
   assert.ok(P.coincide(porId.get('cambur'), 'banana'));
   assert.ok(P.coincide(papa, '   '));
   assert.ok(!P.coincide(papa, 'mango'));
+  assert.ok(P.coincide(porId.get('name'), 'ñame'));
+  assert.ok(P.coincide(porId.get('name'), 'name'));
 });

@@ -361,6 +361,7 @@
       let nombre = primero;
       if (dias.length === 2) nombre = `${primero} y ${final}`;
       if (dias.length > 2) nombre = `${primero} a ${final}`;
+      if (dias.length === 7) nombre = 'todos los días';
       return { dias, etiqueta: capitalizar(nombre), horas };
     });
   }
