@@ -1,0 +1,35 @@
+{
+  "_nota": "Fotos de bancos libres (Pexels: licencia Pexels; StockSnap: CC0). Ninguna exige atribución; igual se acreditan en el pie de la web. foco = centro del recorte (0..1), zoom = cuánto acercar.",
+  "productos": {
+    "platano": { "fuente": "pexels", "id": "13924378", "foco": [0.5, 0.45], "zoom": 1.0 },
+    "cambur": { "fuente": "stocksnap", "id": "D0C5D92CD9", "foco": [0.62, 0.62], "zoom": 1.5, "autor": "Ryan McGuire", "pagina": "https://stocksnap.io/photo/bananas-fruits-D0C5D92CD9" },
+    "pina": { "fuente": "stocksnap", "id": "63XZ7527ZY", "foco": [0.5, 0.6], "zoom": 1.0, "autor": "Pineapple Supply Co.", "pagina": "https://stocksnap.io/photo/pineapple-dessert-63XZ7527ZY" },
+    "coco": { "fuente": "pexels", "id": "3986709", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "naranja": { "fuente": "pexels", "id": "3903202", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "limon": { "fuente": "pexels", "id": "4590488", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "lechosa": { "fuente": "pexels", "id": "4113833", "foco": [0.5, 0.42], "zoom": 1.0 },
+    "patilla": { "fuente": "pexels", "id": "1398655", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "aguacate": { "fuente": "pexels", "id": "31833143", "foco": [0.5, 0.52], "zoom": 1.0 },
+    "tomate": { "fuente": "stocksnap", "id": "GB9LU1L8RG", "foco": [0.5, 0.5], "zoom": 1.0, "autor": "Krzysztof Puszczyński", "pagina": "https://stocksnap.io/photo/red-tomatoes-GB9LU1L8RG" },
+    "cebolla": { "fuente": "pexels", "id": "6316541", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "pimenton": { "fuente": "pexels", "id": "28486991", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "zanahoria": { "fuente": "stocksnap", "id": "VXT0GH53QR", "foco": [0.55, 0.5], "zoom": 1.0, "autor": "Suzy Hazelwood", "pagina": "https://stocksnap.io/photo/carrot-vegetables-VXT0GH53QR" },
+    "pepino": { "fuente": "pexels", "id": "19392088", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "repollo": { "fuente": "pexels", "id": "134877", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "lechuga": { "fuente": "pexels", "id": "28524414", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "remolacha": { "fuente": "pexels", "id": "7511800", "foco": [0.55, 0.5], "zoom": 1.0 },
+    "papa": { "fuente": "pexels", "id": "7129145", "foco": [0.5, 0.45], "zoom": 1.0 },
+    "yuca": { "fuente": "pexels", "id": "7543161", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "name": { "fuente": "pexels", "id": "34143558", "foco": [0.5, 0.55], "zoom": 1.15 },
+    "ocumo": { "fuente": "pexels", "id": "7543152", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "auyama": { "fuente": "pexels", "id": "9862544", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "batata": { "fuente": "pexels", "id": "6060223", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "ajo": { "fuente": "stocksnap", "id": "S1O92NZQEY", "foco": [0.5, 0.68], "zoom": 1.35, "autor": "Piotr Lohunko", "pagina": "https://stocksnap.io/photo/onion-food-S1O92NZQEY" },
+    "cilantro": { "fuente": "pexels", "id": "10048317", "foco": [0.5, 0.5], "zoom": 1.0 },
+    "cebollin": { "fuente": "pexels", "id": "12355715", "foco": [0.55, 0.72], "zoom": 1.25 },
+    "aji-dulce": { "fuente": "pexels", "id": "1374651", "foco": [0.5, 0.5], "zoom": 1.0 }
+  },
+  "ambiente": {
+    "mercado": { "fuente": "pexels", "id": "264537", "anchos": [960, 1600, 2400] }
+  }
+}

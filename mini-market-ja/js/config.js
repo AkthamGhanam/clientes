@@ -94,37 +94,38 @@
    *   Si pones un número (ej. 25.5), se muestra el precio y se calcula un total estimado.
    * - opciones: variantes que el cliente puede elegir (madurez, tamaño…).
    * - alias: otras palabras con las que alguien podría buscarlo.
-   * - foto: true si hay foto real del local en assets/fotos/productos/<id>-480.webp
-   *   (la prepara herramientas/preparar_fotos.py). Sin foto se usa la ilustración.
+   * - Cada producto lleva su foto en assets/fotos/productos/<id>-240.webp y <id>-480.webp.
+   *   Para agregar un producto nuevo, suma su foto en herramientas/fotos.json y corre
+   *   herramientas/preparar_fotos.py (ver el README).
    */
   const PRODUCTOS = [
     // Frutas
     { id: 'cambur', nombre: 'Cambur', categoria: 'frutas', unidad: 'kg', opciones: MADUREZ, alias: ['banano', 'banana'], precio: null },
-    { id: 'platano', nombre: 'Plátano', categoria: 'frutas', unidad: 'unidad', opciones: MADUREZ, foto: true, precio: null },
+    { id: 'platano', nombre: 'Plátano', categoria: 'frutas', unidad: 'unidad', opciones: MADUREZ, precio: null },
     { id: 'pina', nombre: 'Piña', categoria: 'frutas', unidad: 'unidad', precio: null },
-    { id: 'coco', nombre: 'Coco', categoria: 'frutas', unidad: 'unidad', foto: true, precio: null },
-    { id: 'naranja', nombre: 'Naranja', categoria: 'frutas', unidad: 'kg', alias: ['jugo'], foto: true, precio: null },
+    { id: 'coco', nombre: 'Coco', categoria: 'frutas', unidad: 'unidad', precio: null },
+    { id: 'naranja', nombre: 'Naranja', categoria: 'frutas', unidad: 'kg', alias: ['jugo'], precio: null },
     { id: 'limon', nombre: 'Limón', categoria: 'frutas', unidad: 'kg', paso: 0.25, minimo: 0.25, precio: null },
-    { id: 'lechosa', nombre: 'Lechosa', categoria: 'frutas', unidad: 'unidad', opciones: ['Pintona', 'Madura'], alias: ['papaya'], foto: true, precio: null },
-    { id: 'patilla', nombre: 'Patilla', categoria: 'frutas', unidad: 'unidad', opciones: ['Entera', 'Media'], alias: ['sandia'], foto: true, precio: null },
+    { id: 'lechosa', nombre: 'Lechosa', categoria: 'frutas', unidad: 'unidad', opciones: ['Pintona', 'Madura'], alias: ['papaya'], precio: null },
+    { id: 'patilla', nombre: 'Patilla', categoria: 'frutas', unidad: 'unidad', opciones: ['Entera', 'Media'], alias: ['sandia'], precio: null },
     { id: 'aguacate', nombre: 'Aguacate', categoria: 'frutas', unidad: 'unidad', opciones: ['Para hoy', 'Para mañana'], alias: ['palta'], precio: null },
 
     // Hortalizas
-    { id: 'tomate', nombre: 'Tomate', categoria: 'hortalizas', unidad: 'kg', opciones: ['Maduro', 'Pintón'], foto: true, precio: null },
-    { id: 'cebolla', nombre: 'Cebolla', categoria: 'hortalizas', unidad: 'kg', foto: true, precio: null },
-    { id: 'pimenton', nombre: 'Pimentón', categoria: 'hortalizas', unidad: 'kg', alias: ['pimiento'], foto: true, precio: null },
+    { id: 'tomate', nombre: 'Tomate', categoria: 'hortalizas', unidad: 'kg', opciones: ['Maduro', 'Pintón'], precio: null },
+    { id: 'cebolla', nombre: 'Cebolla', categoria: 'hortalizas', unidad: 'kg', precio: null },
+    { id: 'pimenton', nombre: 'Pimentón', categoria: 'hortalizas', unidad: 'kg', alias: ['pimiento'], precio: null },
     { id: 'zanahoria', nombre: 'Zanahoria', categoria: 'hortalizas', unidad: 'kg', precio: null },
     { id: 'pepino', nombre: 'Pepino', categoria: 'hortalizas', unidad: 'unidad', precio: null },
     { id: 'repollo', nombre: 'Repollo', categoria: 'hortalizas', unidad: 'unidad', opciones: ['Entero', 'Medio'], alias: ['col'], precio: null },
-    { id: 'lechuga', nombre: 'Lechuga', categoria: 'hortalizas', unidad: 'unidad', alias: ['ensalada'], foto: true, precio: null },
+    { id: 'lechuga', nombre: 'Lechuga', categoria: 'hortalizas', unidad: 'unidad', alias: ['ensalada'], precio: null },
     { id: 'remolacha', nombre: 'Remolacha', categoria: 'hortalizas', unidad: 'kg', precio: null },
 
     // Tubérculos
     { id: 'papa', nombre: 'Papa', categoria: 'tuberculos', unidad: 'kg', alias: ['patata'], precio: null },
-    { id: 'yuca', nombre: 'Yuca', categoria: 'tuberculos', unidad: 'kg', alias: ['mandioca'], foto: true, precio: null },
-    { id: 'name', nombre: 'Ñame', categoria: 'tuberculos', unidad: 'kg', foto: true, precio: null },
+    { id: 'yuca', nombre: 'Yuca', categoria: 'tuberculos', unidad: 'kg', alias: ['mandioca'], precio: null },
+    { id: 'name', nombre: 'Ñame', categoria: 'tuberculos', unidad: 'kg', precio: null },
     { id: 'ocumo', nombre: 'Ocumo', categoria: 'tuberculos', unidad: 'kg', precio: null },
-    { id: 'auyama', nombre: 'Auyama', categoria: 'tuberculos', unidad: 'kg', alias: ['calabaza', 'ahuyama'], foto: true, precio: null },
+    { id: 'auyama', nombre: 'Auyama', categoria: 'tuberculos', unidad: 'kg', alias: ['calabaza', 'ahuyama'], precio: null },
     { id: 'batata', nombre: 'Batata', categoria: 'tuberculos', unidad: 'kg', alias: ['camote'], precio: null },
 
     // Aliños

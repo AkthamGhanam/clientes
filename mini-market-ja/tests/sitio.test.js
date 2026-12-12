@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const P = require('../js/pedido.js');
-const { TIENDA } = require('../js/config.js');
+const { TIENDA, PRODUCTOS } = require('../js/config.js');
 
 const RAIZ = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
@@ -58,6 +58,40 @@ test('HTML: dirección, teléfono, horario y enlaces escritos sin depender de Ja
   assert.ok(html.includes(TIENDA.mapa), 'enlace a la ficha de Google Maps');
   const [grupo] = P.resumirHorario(TIENDA.horario);
   assert.ok(html.includes(`<span>${grupo.etiqueta}</span><span>${grupo.horas}</span>`), 'horario visible');
+});
+
+test('mapa de Google visible: apunta a la ficha del local y tiene título', () => {
+  const marco = html.match(/<iframe [^>]*src="(https:\/\/www\.google\.com\/maps\/embed\?pb=[^"]+)"[^>]*>/);
+  assert.ok(marco, 'falta el iframe del mapa');
+  const [, src] = marco;
+  assert.ok(src.includes(`!2d${TIENDA.coordenadas.lng}!3d${TIENDA.coordenadas.lat}`), 'el mapa no está centrado en las coordenadas de config.js');
+  assert.ok(src.includes('0x8e8069953f7b0167%3A0xb4c5f3d6ccd727ee'), 'el mapa no muestra la ficha del local');
+  assert.match(marco[0], /\stitle="[^"]+"/, 'el mapa necesita title para lectores de pantalla');
+  assert.match(marco[0], /\sloading="lazy"/, 'el mapa debe cargar al acercarse');
+  assert.match(html, /frame-src https:\/\/www\.google\.com/, 'la política de seguridad debe permitir el mapa');
+});
+
+test('contacto: formulario, canales y preguntas frecuentes', () => {
+  for (const id of ['form-contacto', 'c-nombre', 'c-motivo', 'c-mensaje', 'pregunta-delivery']) {
+    assert.ok(html.includes(`id="${id}"`), `falta #${id}`);
+  }
+  assert.ok((html.match(/class="canal[ "]/g) || []).length >= 4, 'faltan canales de contacto');
+  const lista = TIENDA.formasDePago.map((f) => f.charAt(0).toLowerCase() + f.slice(1));
+  const pagos = `${lista.slice(0, -1).join(', ')} y ${lista[lista.length - 1]}`;
+  assert.ok(html.includes(`<span data-pagos>${pagos}</span>`), 'las formas de pago escritas en el HTML no coinciden con config.js');
+  assert.ok(html.includes(`<dd data-contar="${PRODUCTOS.length}" id="cifra-productos">${PRODUCTOS.length}</dd>`), 'la cifra de productos no coincide con config.js');
+});
+
+test('fotos: créditos para cada producto y portada con las ilustraciones de la marca', () => {
+  const fotos = JSON.parse(fs.readFileSync(path.join(RAIZ, 'herramientas', 'fotos.json'), 'utf8'));
+  for (const p of PRODUCTOS) {
+    const f = fotos.productos[p.id];
+    const pagina = f.fuente === 'pexels' ? `https://www.pexels.com/photo/${f.id}/` : f.pagina;
+    assert.ok(html.includes(`<a href="${pagina}" target="_blank" rel="noopener">${p.nombre}</a>`), `faltan los créditos de ${p.id}`);
+  }
+  const portada = html.slice(html.indexOf('class="portada__arte"'), html.indexOf('class="toldo"'));
+  assert.ok(portada.includes('class="cajon"') && portada.includes('class="cartel"'), 'la portada lleva el cajón y el cartel');
+  assert.ok(!/assets\/fotos\//.test(portada), 'la portada usa ilustraciones, no fotos');
 });
 
 test('SEO: canonical, Open Graph absolutos, título y descripción con la zona', () => {

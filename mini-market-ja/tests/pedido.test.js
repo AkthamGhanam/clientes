@@ -19,7 +19,8 @@ const HORARIO_EJEMPLO = [
   ...Array(6).fill({ abre: '07:00', cierra: '20:00' }), // lunes a sábado
 ];
 
-test('catálogo: ids únicos y seguros, unidades y categorías conocidas, imagen existente', () => {
+test('catálogo: ids únicos y seguros, unidades y categorías conocidas, foto existente', () => {
+  const fotos = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'herramientas', 'fotos.json'), 'utf8')).productos;
   const ids = new Set();
   const categorias = new Set(CATEGORIAS.map((c) => c.id));
   for (const p of PRODUCTOS) {
@@ -28,13 +29,11 @@ test('catálogo: ids únicos y seguros, unidades y categorías conocidas, imagen
     ids.add(p.id);
     assert.ok(UNIDADES[p.unidad], `unidad desconocida en ${p.id}`);
     assert.ok(categorias.has(p.categoria), `categoría desconocida en ${p.id}`);
-    if (p.foto) {
-      for (const ancho of [240, 480]) {
-        const foto = path.join(__dirname, '..', 'assets', 'fotos', 'productos', `${p.id}-${ancho}.webp`);
-        assert.ok(fs.existsSync(foto), `falta la foto ${ancho} de ${p.id}`);
-      }
-    } else {
-      assert.ok(fs.existsSync(path.join(__dirname, '..', 'assets', 'productos', `${p.id}.svg`)), `falta la ilustración de ${p.id}`);
+    // Cada producto tiene su foto (y su origen anotado en herramientas/fotos.json para los créditos).
+    assert.ok(fotos[p.id], `falta ${p.id} en herramientas/fotos.json`);
+    for (const ancho of [240, 480]) {
+      const foto = path.join(__dirname, '..', 'assets', 'fotos', 'productos', `${p.id}-${ancho}.webp`);
+      assert.ok(fs.existsSync(foto), `falta la foto ${ancho} de ${p.id}`);
     }
     if (p.opciones) assert.equal(new Set(p.opciones).size, p.opciones.length, `opciones repetidas en ${p.id}`);
     assert.ok(p.precio === null || (typeof p.precio === 'number' && p.precio > 0), `precio inválido en ${p.id}`);

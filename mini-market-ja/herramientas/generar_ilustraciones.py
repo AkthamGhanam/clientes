@@ -1,6 +1,9 @@
 """Genera las ilustraciones SVG de productos (120x120) en el estilo plano de la marca.
 
 Uso: python3 herramientas/generar_ilustraciones.py assets/productos
+
+La web solo usa las de la portada (cajón de fruta): piña, cambur, lechosa, coco, plátano,
+pimentón, tomate y naranja. El catálogo usa fotos (ver herramientas/fotos.json).
 """
 import math
 import os

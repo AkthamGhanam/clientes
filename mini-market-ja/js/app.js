@@ -30,6 +30,15 @@
   const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
   const esc = (valor) => String(valor).replace(/[&<>"']/g, (c) => ESCAPES[c]);
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const formatearNumero = (n, decimales = 0) => n.toLocaleString('es-VE', { minimumFractionDigits: decimales, maximumFractionDigits: decimales });
+  /** "10:00 p. m." no se parte en dos líneas. */
+  const sinCortes = (texto) => texto.replace(/ ([ap])\. m\./g, '\u00a0$1.\u00a0m.');
+  const enMinuscula = (texto) => texto.charAt(0).toLocaleLowerCase('es-VE') + texto.slice(1);
+  /** "a, b y c" */
+  function listaNatural(items) {
+    if (typeof Intl !== 'undefined' && Intl.ListFormat) return new Intl.ListFormat('es', { type: 'conjunction' }).format(items);
+    return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+  }
 
   /* ---------- Almacenamiento local (puede faltar en modo privado o estar lleno) ---------- */
   let avisoAlmacen = false;
@@ -112,14 +121,11 @@
   const rutaFoto = (p, ancho) => `assets/fotos/productos/${p.id}-${ancho}.webp`;
   const enPedido = (id) => estado.carrito.some((l) => l.id === id);
 
-  /** Foto real del local si la hay; si no, la ilustración de la marca. */
+  /** Foto del producto (ver herramientas/fotos.json y el README para cambiarlas). */
   function htmlImagen(p, { miniatura = false } = {}) {
-    if (p.foto) {
-      return `<img class="producto__foto" src="${esc(rutaFoto(p, miniatura ? 240 : 480))}"`
-        + (miniatura ? '' : ` srcset="${esc(rutaFoto(p, 240))} 240w, ${esc(rutaFoto(p, 480))} 480w" sizes="(max-width: 760px) 46vw, 240px"`)
-        + ` alt="" width="${miniatura ? 240 : 480}" height="${miniatura ? 180 : 360}" loading="lazy" decoding="async">`;
-    }
-    return `<img class="producto__dibujo" src="assets/productos/${esc(p.id)}.svg" alt="" width="120" height="120" loading="lazy" decoding="async">`;
+    return `<img class="producto__foto" src="${esc(rutaFoto(p, miniatura ? 240 : 480))}"`
+      + (miniatura ? '' : ` srcset="${esc(rutaFoto(p, 240))} 240w, ${esc(rutaFoto(p, 480))} 480w" sizes="(max-width: 760px) 46vw, 240px"`)
+      + ` alt="" width="${miniatura ? 240 : 480}" height="${miniatura ? 180 : 360}" loading="lazy" decoding="async">`;
   }
 
   /* ---------- Avisos (visual) y anuncios (lectores de pantalla) ---------- */
@@ -227,7 +233,6 @@
     const clon = document.createElement('img');
     clon.src = origen.currentSrc || origen.src;
     clon.alt = '';
-    if (origen.classList.contains('producto__dibujo')) clon.className = 'volando__dibujo';
     capa.append(clon);
     document.body.append(capa);
 
@@ -249,20 +254,150 @@
     vuelo.oncancel = terminar;
   }
 
-  /** Sombra de la cabecera cuando la página ya bajó. */
+  /** Sombra de la cabecera cuando la página ya bajó, y la barrita naranja de cuánto falta por ver. */
   function prepararCabecera() {
     const cabecera = $('#cabecera');
     let pendiente = false;
     const revisar = () => {
       pendiente = false;
-      cabecera.classList.toggle('con-sombra', window.scrollY > 8);
+      const y = window.scrollY;
+      const recorrido = document.documentElement.scrollHeight - window.innerHeight;
+      cabecera.classList.toggle('con-sombra', y > 8);
+      cabecera.style.setProperty('--avance', recorrido > 0 ? Math.min(1, y / recorrido).toFixed(4) : '0');
     };
-    window.addEventListener('scroll', () => {
+    const pedir = () => {
       if (pendiente) return;
       pendiente = true;
       window.requestAnimationFrame(revisar);
-    }, { passive: true });
+    };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir, { passive: true });
     revisar();
+  }
+
+  /** Detalles que se animan una sola vez al llegar a ellos (atributo data-animar).
+   *  Se observa al contenedor: el detalle puede estar oculto (clip-path) y así no contaría como visible. */
+  function prepararAnimar() {
+    if (!conMovimiento() || !('IntersectionObserver' in window)) return;
+    const porContenedor = new Map();
+    const observador = new IntersectionObserver((entradas) => {
+      for (const entrada of entradas) {
+        if (!entrada.isIntersecting) continue;
+        observador.unobserve(entrada.target);
+        for (const nodo of porContenedor.get(entrada.target) || []) {
+          nodo.classList.remove('por-animar');
+          nodo.classList.add('en-vista');
+          for (const cifra of $$('[data-contar]', nodo)) contar(cifra);
+        }
+      }
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    for (const nodo of $$('[data-animar]')) {
+      const contenedor = nodo.parentElement;
+      nodo.classList.add('por-animar');
+      for (const cifra of $$('[data-contar]', nodo)) cifra.textContent = formatearNumero(0, Number(cifra.dataset.decimales || 0));
+      if (!porContenedor.has(contenedor)) porContenedor.set(contenedor, []);
+      porContenedor.get(contenedor).push(nodo);
+      observador.observe(contenedor);
+    }
+  }
+
+  /** Cuenta de 0 hasta la cifra final (27 productos, 5,0 en Google…). */
+  function contar(nodo) {
+    const final = Number(nodo.dataset.contar);
+    const decimales = Number(nodo.dataset.decimales || 0);
+    if (!Number.isFinite(final)) return;
+    const duracion = 1300;
+    const inicio = performance.now();
+    const paso = (ahora) => {
+      const t = Math.min(1, (ahora - inicio) / duracion);
+      nodo.textContent = formatearNumero(final * (1 - (1 - t) ** 3), decimales);
+      if (t < 1) window.requestAnimationFrame(paso);
+    };
+    window.requestAnimationFrame(paso);
+  }
+
+  /** La foto de la franja del sticker se desplaza más lento que la página (paralaje). */
+  function prepararParalaje() {
+    const seccion = $('#fresco');
+    const foto = $('.fresco__fondo img', seccion);
+    if (!seccion || !foto || !conMovimiento() || !('IntersectionObserver' in window)) return;
+    let activa = false;
+    let pendiente = false;
+    const mover = () => {
+      pendiente = false;
+      const caja = seccion.getBoundingClientRect();
+      const alto = window.innerHeight;
+      const avance = (alto - caja.top) / (alto + caja.height); // 0 → 1 mientras cruza la pantalla
+      const rango = caja.height * 0.12;
+      foto.style.setProperty('--desplazar', `${((avance - 0.5) * 2 * rango).toFixed(1)}px`);
+    };
+    const pedir = () => {
+      if (!activa || pendiente) return;
+      pendiente = true;
+      window.requestAnimationFrame(mover);
+    };
+    new IntersectionObserver(([entrada]) => {
+      activa = entrada.isIntersecting;
+      pedir();
+    }).observe(seccion);
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir, { passive: true });
+  }
+
+  /** Portada: al terminar la entrada las frutas quedan libres; con mouse, se mueven con el puntero. */
+  function prepararPortada() {
+    const arte = $('#portada-arte');
+    if (!arte || !conMovimiento()) return;
+    const ultima = $('.f-naranja', arte);
+    const listo = () => arte.classList.add('listo');
+    ultima.addEventListener('animationend', (e) => { if (e.target === ultima) listo(); });
+    window.setTimeout(listo, 3500); // por si la animación no llegó a correr
+
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const portada = arte.closest('.portada');
+    let pendiente = false;
+    let x = 0;
+    let y = 0;
+    const aplicar = () => {
+      pendiente = false;
+      arte.style.setProperty('--mx', x.toFixed(3));
+      arte.style.setProperty('--my', y.toFixed(3));
+    };
+    const pedir = () => {
+      if (pendiente) return;
+      pendiente = true;
+      window.requestAnimationFrame(aplicar);
+    };
+    portada.addEventListener('pointermove', (e) => {
+      const caja = portada.getBoundingClientRect();
+      x = ((e.clientX - caja.left) / caja.width - 0.5) * 2;
+      y = ((e.clientY - caja.top) / caja.height - 0.5) * 2;
+      pedir();
+    });
+    portada.addEventListener('pointerleave', () => {
+      x = 0;
+      y = 0;
+      pedir();
+    });
+  }
+
+  /** Marca en el menú la sección que se está viendo. */
+  function prepararNavegacion() {
+    if (!('IntersectionObserver' in window)) return;
+    const porSeccion = new Map();
+    for (const enlace of $$('.nav a[href^="#"]')) {
+      const seccion = document.getElementById(enlace.getAttribute('href').slice(1));
+      if (seccion) porSeccion.set(seccion, enlace);
+    }
+    const visibles = new Set();
+    const observador = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (e.isIntersecting) visibles.add(e.target);
+        else visibles.delete(e.target);
+      }
+      for (const [seccion, enlace] of porSeccion) enlace.classList.toggle('activo', visibles.has(seccion));
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    for (const seccion of porSeccion.keys()) observador.observe(seccion);
   }
 
   /* ---------- Foco: al repintar, el foco vuelve al mismo control (o al más cercano) ---------- */
@@ -342,7 +477,7 @@
   }
 
   function htmlTarjeta(p) {
-    return `<article class="producto${p.foto ? ' producto--foto' : ''}" data-id="${esc(p.id)}" aria-labelledby="nombre-${esc(p.id)}">`
+    return `<article class="producto" data-id="${esc(p.id)}" aria-labelledby="nombre-${esc(p.id)}">`
       + `<div class="producto__img">${htmlImagen(p)}</div>`
       + `<h4 class="producto__nombre" id="nombre-${esc(p.id)}">${esc(p.nombre)}</h4>`
       + `<p class="producto__info">${htmlPrecio(p)}</p>`
@@ -420,6 +555,9 @@
         .map((c) => ({ ...c, productos: visibles.filter((p) => p.categoria === c.id) }))
         .filter((g) => g.productos.length > 0);
       el.catalogo.innerHTML = grupos.map(htmlCategoria).join('');
+      for (const foto of $$('.producto__foto', el.catalogo)) {
+        if (foto.complete && foto.naturalWidth) foto.classList.add('cargada');
+      }
       actualizarTarjetas();
       const tarjetas = $$('.producto', el.catalogo);
       if (!catalogoPintado) {
@@ -694,12 +832,23 @@
     const estadoHorario = P.estadoHorario(TIENDA.horario, ahora, TIENDA.zonaHoraria);
     for (const nodo of $$('[data-estado]')) {
       nodo.classList.toggle('abierto', estadoHorario.abierto);
-      $('.estado__texto', nodo).textContent = estadoHorario.texto;
+      $('.estado__texto', nodo).textContent = sinCortes(estadoHorario.texto);
     }
     const grupos = P.resumirHorario(TIENDA.horario);
     for (const lista of [$('#horario'), $('#horario-pie')]) {
       lista.innerHTML = grupos.map((g) => `<li${g.dias.includes(estadoHorario.dia) ? ' class="hoy"' : ''}>`
         + `<span>${esc(g.etiqueta)}</span><span>${esc(g.horas)}</span></li>`).join('');
+    }
+    const resumen = grupos.map((g) => `${g.etiqueta}, ${g.horas}`).join('; ');
+    for (const nodo of $$('[data-horario-texto]')) nodo.textContent = sinCortes(resumen);
+    // La cifra "7 a. m. a 10 p. m." solo tiene sentido si el horario es igual toda la semana.
+    const cifra = $('.cifras__horas');
+    const unico = grupos.length === 1 && grupos[0].dias.length === 7 && grupos[0].horas !== 'Cerrado';
+    cifra.parentElement.hidden = !unico;
+    if (unico) {
+      const turno = TIENDA.horario.find(Boolean);
+      const corta = (hhmm) => P.formatearHora(hhmm).replace(':00', '');
+      cifra.textContent = sinCortes(`${corta(turno.abre)} a ${corta(turno.cierra)}`);
     }
   }
 
@@ -720,21 +869,6 @@
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}`;
   }
 
-  function cargarMapa() {
-    const contenedor = $('#mapa');
-    const { lat, lng } = TIENDA.coordenadas;
-    const marco = document.createElement('iframe');
-    marco.className = 'mapa__marco';
-    marco.title = `Mapa de ${TIENDA.nombre} en Google Maps`;
-    marco.src = `https://www.google.com/maps?q=${encodeURIComponent(`${lat},${lng}`)}&hl=es&z=17&output=embed`;
-    marco.loading = 'lazy';
-    marco.referrerPolicy = 'strict-origin-when-cross-origin';
-    marco.allowFullscreen = true;
-    contenedor.classList.add('mapa--cargado');
-    contenedor.replaceChildren(marco);
-    marco.focus();
-  }
-
   function pintarTienda() {
     const d = TIENDA.direccion;
     $('#aviso-demo').hidden = !TIENDA.modoDemo;
@@ -746,21 +880,22 @@
       nodo.textContent = [d.calle, d.sector, [d.ciudad, d.codigoPostal].filter(Boolean).join(' ')].filter(Boolean).join(', ');
     }
     $('#como-llegar').href = enlaceRuta();
-    for (const a of $$('[data-ficha], #sello-resenas a')) a.href = enlaceFicha();
-    if (coordenadasValidas()) {
-      $('#cargar-mapa').addEventListener('click', cargarMapa);
-    } else {
-      $('#mapa').hidden = true;
-    }
+    for (const a of $$('[data-ficha]')) a.href = enlaceFicha();
 
     const resenas = TIENDA.resenas || {};
     if (Number.isFinite(resenas.nota) && resenas.total > 0) {
-      $('[data-resena-nota]').textContent = resenas.nota.toLocaleString('es-VE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-      $('[data-resena-total]').textContent = plural(resenas.total, 'reseña', 'reseñas');
+      for (const nota of $$('[data-resena-nota]')) {
+        nota.textContent = formatearNumero(resenas.nota, 1);
+        if ('contar' in nota.dataset) nota.dataset.contar = String(resenas.nota);
+      }
+      for (const total of $$('[data-resena-total]')) total.textContent = plural(resenas.total, 'reseña', 'reseñas');
     } else {
-      $('#sello-resenas').hidden = true;
+      $('#cifra-resenas').hidden = true;
+      $('#dato-resenas').hidden = true;
     }
-    $('#sello-delivery').hidden = !TIENDA.delivery.activo;
+    const cifraProductos = $('#cifra-productos');
+    cifraProductos.textContent = String(PRODUCTOS.length);
+    cifraProductos.dataset.contar = String(PRODUCTOS.length);
 
     for (const nodo of $$('[data-telefono], [data-telefono-texto]')) nodo.textContent = TIENDA.telefono;
     const llamadas = P.soloDigitos(TIENDA.llamadas || TIENDA.whatsapp);
@@ -781,11 +916,72 @@
       + TIENDA.formasDePago.map((f) => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
     $('#nota-delivery').textContent = TIENDA.delivery.nota || '';
     $('#opcion-delivery').hidden = !TIENDA.delivery.activo;
-    if (!TIENDA.delivery.activo) $('.segmentos', el.form).style.gridTemplateColumns = '1fr';
+    $('.segmentos', el.form).classList.toggle('segmentos--uno', !TIENDA.delivery.activo);
+
+    // Preguntas frecuentes y contacto
+    for (const nodo of $$('[data-pagos]')) nodo.textContent = listaNatural(TIENDA.formasDePago.map(enMinuscula));
+    for (const nodo of $$('[data-nota-delivery]')) nodo.textContent = TIENDA.delivery.nota || '';
+    $('#pregunta-delivery').hidden = !TIENDA.delivery.activo;
+    const motivoDelivery = $('#motivo-delivery');
+    if (!TIENDA.delivery.activo && motivoDelivery) motivoDelivery.hidden = true;
 
     pintarEstado();
     // La ficha para Google (JSON-LD) está escrita en index.html; tests/sitio.test.js
     // comprueba que coincida con estos datos.
+  }
+
+  /* ---------- Contacto: el mensaje sale escrito a WhatsApp ---------- */
+  const CAMPOS_CONTACTO = ['nombre', 'motivo', 'mensaje'];
+
+  function prepararContacto() {
+    const form = $('#form-contacto');
+    if (!form) return;
+    let intento = false;
+    const leer = () => ({
+      nombre: P.limpiarTexto(form.elements.nombre.value, 60),
+      motivo: P.limpiarTexto(form.elements.motivo.value, 60),
+      mensaje: P.limpiarTexto(form.elements.mensaje.value, 500),
+    });
+    const revisar = (datos) => {
+      const errores = {};
+      if (datos.nombre.length < 2) errores.nombre = 'Escribe tu nombre.';
+      if (!datos.motivo) errores.motivo = 'Elige de qué se trata.';
+      if (datos.mensaje.length < 3) errores.mensaje = 'Escribe tu mensaje.';
+      return errores;
+    };
+    const pintarErrores = (errores) => {
+      for (const campo of CAMPOS_CONTACTO) {
+        $(`#ec-${campo}`).textContent = errores[campo] || '';
+        if (errores[campo]) form.elements[campo].setAttribute('aria-invalid', 'true');
+        else form.elements[campo].removeAttribute('aria-invalid');
+      }
+    };
+    const alCambiar = () => { if (intento) pintarErrores(revisar(leer())); };
+    form.addEventListener('input', alCambiar);
+    form.addEventListener('change', alCambiar);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      intento = true;
+      const datos = leer();
+      const errores = revisar(datos);
+      pintarErrores(errores);
+      const primero = CAMPOS_CONTACTO.find((c) => errores[c]);
+      if (primero) {
+        form.elements[primero].focus();
+        avisar('Revisa los datos marcados en rojo.');
+        return;
+      }
+      if (!whatsappValido) {
+        avisar('Falta configurar el número de WhatsApp de la tienda.');
+        return;
+      }
+      const texto = `Hola, ${TIENDA.nombre}. Soy ${datos.nombre}.\nMotivo: ${datos.motivo}\n\n${datos.mensaje}`;
+      const enlace = P.enlaceWhatsApp(TIENDA.whatsapp, texto);
+      const ventana = window.open(enlace, '_blank');
+      if (ventana) ventana.opener = null;
+      else window.location.href = enlace; // el navegador bloqueó la pestaña nueva
+      avisar('Abrimos WhatsApp con tu mensaje. Solo falta tocar Enviar.');
+    });
   }
 
   /* ---------- Eventos ---------- */
@@ -801,6 +997,10 @@
     });
 
     el.catalogo.addEventListener('click', alPulsarCantidad);
+    // "load" y "error" no burbujean: se escuchan en captura para todas las fotos del catálogo.
+    const fotoLista = (e) => { if (e.target.classList?.contains('producto__foto')) e.target.classList.add('cargada'); };
+    el.catalogo.addEventListener('load', fotoLista, true);
+    el.catalogo.addEventListener('error', fotoLista, true);
     el.catalogo.addEventListener('change', (e) => {
       const radio = e.target.closest('[data-opcion]');
       if (!radio) return;
@@ -895,5 +1095,10 @@
   refrescarPedido();
   conectarEventos();
   prepararCabecera();
+  prepararContacto();
+  prepararAnimar();
+  prepararParalaje();
+  prepararPortada();
+  prepararNavegacion();
   window.setInterval(pintarEstado, ACTUALIZAR_HORARIO_MS);
 })();
