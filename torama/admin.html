@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel del equipo · Torama Agency</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#12283f">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;600&family=Poppins:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <!-- Acceso -->
+  <section class="login" id="login">
+    <form class="login__card form" id="login-form" autocomplete="off" novalidate>
+      <svg class="login__mark" viewBox="-112 -112 224 224" aria-hidden="true"><g data-torii="mark"></g></svg>
+      <p class="kicker">Panel del equipo</p>
+      <h1 class="title">Blog y <em>casos</em></h1>
+      <p class="login__lead" id="login-lead">Publica entradas del blog y casos de éxito en la web de Torama. Entra con tu nombre y la clave del equipo.</p>
+      <label class="field field--ico"><svg class="field__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input type="text" id="nombre" name="nombre" placeholder="Así firmarás lo que publiques" required autocomplete="name"><span>Tu nombre</span></label>
+      <label class="field field--ico field--secret"><svg class="field__ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><input type="password" id="clave" name="clave" placeholder="Pídesela al administrador" required spellcheck="false" autocomplete="off"><span id="clave-label">Clave del equipo</span>
+        <button type="button" class="field__eye" aria-label="Mostrar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.5-5 6-7.5 10-7.5S19.5 7 22 12c-2.5 5-6 7.5-10 7.5S4.5 17 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+      <label class="switch"><input type="checkbox" id="recordar" checked><i></i><span>Recordar en este dispositivo</span></label>
+      <button class="btn btn--red btn--lg btn--send" type="submit"><span>Entrar al panel</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      <p class="form__status" id="login-status" role="status" aria-live="polite"></p>
+      <p class="login__alt"><button type="button" class="linklike" id="cambiar-modo">Entrar con una llave de GitHub</button></p>
+      <details class="login__help" id="ayuda-github" hidden>
+        <summary>¿Cómo consigo una llave de GitHub?</summary>
+        <ol>
+          <li>Necesitas una cuenta de GitHub con permiso de escritura en el repositorio <b>WebTorama</b>.</li>
+          <li>Abre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token</a>.</li>
+          <li>En <b>Repository access</b> elige <b>Only select repositories</b> y marca <b>WebTorama</b>.</li>
+          <li>En <b>Repository permissions</b> pon <b>Contents: Read and write</b> y genera la llave.</li>
+        </ol>
+        <p>La llave se guarda solo en este navegador. No la compartas.</p>
+      </details>
+    </form>
+  </section>
+
+  <!-- Panel -->
+  <div class="app" id="app" hidden>
+    <header class="abar">
+      <a class="brand" href="index.html" aria-label="Ver el sitio">
+        <svg class="brand__mark" viewBox="-112 -112 224 224" aria-hidden="true"><g data-torii="mark"></g></svg>
+        <span class="brand__name">Torama <b>Panel</b></span>
+      </a>
+      <nav class="tabs" id="tabs" aria-label="Secciones">
+        <button data-tipo="noticias" class="is-on">Blog</button>
+        <button data-tipo="casos">Casos de éxito</button>
+      </nav>
+      <div class="abar__user">
+        <span id="usuario"></span>
+        <a class="abar__link" href="index.html" target="_blank" rel="noopener">Ver sitio</a>
+        <button class="abar__link" id="salir" type="button">Salir</button>
+      </div>
+    </header>
+
+    <main class="awrap">
+      <section id="vista-lista">
+        <div class="ahead">
+          <div>
+            <h1 class="title" id="lista-titulo">Blog</h1>
+            <p id="lista-sub"></p>
+          </div>
+          <div class="ahead__tools">
+            <label class="search"><span class="sr-only">Buscar</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+              <input type="search" id="abuscar" placeholder="Buscar…">
+            </label>
+            <button class="btn btn--red" id="nuevo" type="button">+ Nueva entrada</button>
+          </div>
+        </div>
+        <ul class="rows" id="rows"></ul>
+      </section>
+
+      <section id="vista-editor" hidden></section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="js/torii.js"></script>
+  <script src="js/content.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
