@@ -850,11 +850,13 @@ html:not(.js) .city, html:not(.js) .map-routes path { opacity: 1; stroke-dashoff
 }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 2.5rem; }
 .footer-brand p { max-width: 42ch; margin: 1.3rem 0; }
-.footer-brand address { margin-bottom: 1.4rem; font-style: normal; line-height: 1.85; }
+.footer-brand .footer-cred { margin: -.4rem 0 1rem; font-size: .82rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+.footer-brand address { margin-bottom: 1.4rem; font-style: normal; line-height: 1.85; color: #d6d3cc; }
 .footer-brand address a { color: #d6d3cc; text-decoration: none; }
 .footer-brand address a:hover { color: var(--gold-2); }
 .footer-col h2 { margin: 0 0 1.1rem; font-family: var(--sans); font-size: .76rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 .footer-col ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.footer-col li { color: #bdbab3; }
 .footer-col a { color: #bdbab3; text-decoration: none; transition: color .3s; }
 .footer-col a:hover { color: #fff; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; margin-top: 3.5rem; padding-top: 1.6rem; border-top: 1px solid rgba(255, 255, 255, .06); font-size: .82rem; }
